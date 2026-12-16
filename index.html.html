@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>おひろめポイント計算機</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e6f2ec;
+    --bg-dot:#cfe5da;
+    --panel:#ffffff;
+    --panel-2:#f2f8f5;
+    --ink:#173b34;
+    --sub:#5c7a72;
+    --line:#d7e6de;
+    --teal:#0b9b84;
+    --teal-dark:#07755f;
+    --teal-soft:#d9f2ea;
+    --yellow:#f5b301;
+    --yellow-soft:#fdf0c8;
+    --coral:#ef6a5a;
+    --coral-soft:#fde3df;
+    /* 個体値バーはゲームの鑑定画面の色（オレンジ／薄いグレー） */
+    --iv-orange:#f2a33d;
+    --iv-track:#e3e4e6;
+    --shadow:0 10px 30px rgba(23,59,52,.10);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e201c;
+      --bg-dot:#17332c;
+      --panel:#17302a;
+      --panel-2:#1c3a33;
+      --ink:#eaf6f1;
+      --sub:#a7c4ba;
+      --line:#2a4a41;
+      --teal:#2cc7a8;
+      --teal-dark:#2cc7a8;
+      --teal-soft:#1d453b;
+      --yellow:#ffc61a;
+      --yellow-soft:#4a3d10;
+      --coral:#ff8a7a;
+      --coral-soft:#4a2a26;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+    background:
+      radial-gradient(circle, var(--bg-dot) 1.6px, transparent 1.7px) 0 0/26px 26px,
+      var(--bg);
+    color:var(--ink);
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .wrap{max-width:980px;margin:0 auto}
+  .version-row{display:flex;justify-content:flex-end;margin:0 4px 6px}
+  .version{font-size:12px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+  .lead{margin:2px 4px 16px;font-size:15px;line-height:1.7;color:var(--sub);font-weight:500}
+  .lead strong{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+  @media (min-width:820px){
+    body{padding-top:32px}
+    .grid{grid-template-columns:1.05fr .95fr;gap:20px}
+    .result-panel{position:sticky;top:20px}
+  }
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .panel h2{margin:0 0 14px;font-size:17px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+  .panel h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:var(--teal);color:#fff;font-size:14px;font-weight:800;flex:none;
+  }
+  .field{display:block;margin-bottom:16px}
+  .field > span,.field > label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+  input[type="text"],input[type="number"]{
+    width:100%;min-height:48px;padding:10px 14px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);
+    background:var(--panel-2);border:2px solid var(--line);border-radius:14px;outline:none;
+    appearance:none;-webkit-appearance:none;
+  }
+  input[type="text"]:focus,input[type="number"]:focus{border-color:var(--teal)}
+  input::placeholder{color:var(--sub);opacity:.75;font-weight:500}
+  /* 名前検索の候補リスト */
+  .search-wrap{position:relative}
+  .candidates{
+    display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;
+    background:var(--panel);border:2px solid var(--teal);border-radius:14px;
+    box-shadow:var(--shadow);max-height:336px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .candidates.show{display:block}
+  .cand{
+    display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;
+    font:inherit;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);
+    color:var(--ink);cursor:pointer;
+  }
+  .cand:last-child{border-bottom:none}
+  .cand.active,.cand:active{background:var(--teal-soft)}
+  .cand-dex{font-size:12px;font-weight:800;color:var(--sub);min-width:44px;font-variant-numeric:tabular-nums}
+  .cand-name{font-size:16px;font-weight:800;flex:1;min-width:0}
+  .cand-meta{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
+  .cand-empty{padding:14px;font-size:14px;font-weight:700;color:var(--sub);line-height:1.6}
+  .search-hint{font-size:12.5px;font-weight:500;color:var(--sub);margin:6px 2px 0;line-height:1.6}
+  .species-meta{
+    display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 18px;
+  }
+  .chip{
+    font-size:13px;font-weight:700;background:var(--teal-soft);color:var(--teal-dark);
+    border-radius:999px;padding:6px 12px;line-height:1.4;
+  }
+  .chip b{font-weight:800}
+  /* 進化でポイントが上がりうる種族を選んだときだけ、チップの直下に出す案内。
+     下の進化比較までスクロールしなくても分かるようにする */
+  .evo-up{
+    display:none;margin:-8px 0 18px;padding:11px 14px;border-radius:14px;
+    background:var(--yellow-soft);border:2px solid var(--yellow);line-height:1.55;
+  }
+  .evo-up.show{display:block}
+  .evo-up-title{font-size:15px;font-weight:800;color:var(--ink)}
+  .evo-up-title .up-mark{color:var(--teal-dark)}
+  .evo-up-detail{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-top:1px}
+  .evo-up-detail b{color:var(--ink);font-weight:800}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .unit-wrap{position:relative}
+  .unit-wrap input{padding-right:44px}
+  .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px;font-weight:700;color:var(--sub);pointer-events:none}
+  .ratio{font-size:12.5px;font-weight:700;color:var(--sub);margin-top:6px;min-height:1.4em}
+  .ratio .xxl{color:var(--coral);font-weight:800}
+  .iv-head{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 2px}
+  .iv-head span{font-size:13px;font-weight:700;color:var(--sub)}
+  .iv-head output{font-size:14px;font-weight:800;color:var(--teal-dark)}
+  /* 個体値バー：鑑定画面のように横棒3本を縦に並べる
+     （上から こうげき／ぼうぎょ／HP） */
+  .iv-rows{display:flex;flex-direction:column;margin-top:4px}
+  .iv-row{
+    display:grid;grid-template-columns:76px minmax(0,1fr) 38px;
+    align-items:center;gap:10px;
+  }
+  .iv-row-label{font-size:14px;font-weight:800;color:var(--iv-orange);white-space:nowrap}
+  .iv-value{
+    font-size:20px;font-weight:800;color:var(--ink);text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  .iv-value.max{color:var(--coral)}
+  .ivsegment{
+    min-width:0;
+    position:relative;height:44px;cursor:pointer;border-radius:10px;outline:none;
+    touch-action:none;-webkit-tap-highlight-color:transparent;
+  }
+  .iv-track{
+    position:relative;top:11px;height:22px;
+    border-radius:7px;background:var(--iv-track);border:1.5px solid transparent;overflow:hidden;
+  }
+  .ivsegment:focus .iv-track,.ivsegment:focus-visible .iv-track{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .iv-fill{height:100%;width:0%;background:var(--iv-orange);border-radius:5px;transition:width .12s ease}
+  .ivsegment.max .iv-fill{background:var(--coral)}
+  .iv-tick{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff}
+  .iv-hint{font-size:12px;font-weight:500;color:var(--sub);margin:2px 0 0;text-align:center}
+  .error{display:none;background:var(--coral-soft);color:var(--coral);font-weight:700;font-size:14px;border-radius:12px;padding:10px 14px;margin-top:12px;line-height:1.6}
+  .error.show{display:block}
+  .reset{
+    margin-top:16px;min-height:44px;padding:10px 18px;font:inherit;font-size:14px;font-weight:800;
+    color:var(--teal-dark);background:transparent;border:2px solid var(--line);border-radius:999px;cursor:pointer;
+  }
+  .reset:active{background:var(--teal-soft)}
+
+  /* 結果 */
+  .result-panel{overflow:hidden;padding:0}
+  .result-top{
+    background:linear-gradient(150deg,var(--teal) 0%,var(--teal-dark) 100%);
+    color:#fff;padding:22px 20px 18px;position:relative;
+  }
+  @media (prefers-color-scheme: dark){
+    .result-top{background:linear-gradient(150deg,#12836d 0%,#0a5c4b 100%)}
+  }
+  .result-top::after{
+    content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;
+    border:22px solid rgba(255,255,255,.14);
+  }
+  .result-label{font-size:13px;font-weight:700;opacity:.92;letter-spacing:.06em}
+  .score-row{display:flex;align-items:baseline;gap:8px;margin-top:2px;position:relative;z-index:1}
+  .score{font-size:64px;font-weight:800;line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .score-unit{font-size:20px;font-weight:800}
+  .xxl-badge{
+    display:none;align-self:center;background:var(--yellow);color:#4a3400;font-size:14px;font-weight:800;
+    border-radius:999px;padding:5px 14px;margin-left:4px;box-shadow:0 3px 10px rgba(0,0,0,.2);
+  }
+  .xxl-badge.show{display:inline-block}
+  .gauge{height:10px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden;position:relative;z-index:1}
+  .gauge-fill{height:100%;border-radius:99px;background:var(--yellow);width:0%;transition:width .35s ease}
+  .gauge-note{font-size:12.5px;font-weight:700;opacity:.92;margin-top:7px;position:relative;z-index:1}
+  .score-sub{font-size:13px;font-weight:700;opacity:.95;margin-top:3px;position:relative;z-index:1;line-height:1.6}
+  .result-body{padding:18px 20px 20px}
+  .breakdown{list-style:none;margin:0;padding:0}
+  .breakdown li{padding:9px 0;border-bottom:1px dashed var(--line)}
+  .breakdown li:last-child{border-bottom:none}
+  .bd-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .bd-name{font-size:15px;font-weight:700}
+  .bd-name small{display:block;font-size:12px;color:var(--sub);font-weight:500;margin-top:1px}
+  .bd-pts{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bd-pts small{font-size:12px;color:var(--sub);font-weight:700}
+  .bar{height:7px;border-radius:99px;background:var(--panel-2);margin-top:7px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;background:var(--teal);width:0%;transition:width .35s ease}
+  .bar-fill.weight{background:#3aa655}
+  .bar-fill.iv{background:#7a6fd0}
+  .bar-fill.bonus{background:var(--yellow)}
+  .note{font-size:13px;line-height:1.75;color:var(--sub);font-weight:500;margin:14px 0 0}
+  .note strong{color:var(--ink)}
+
+  /* 進化比較 */
+  .evo-panel{margin-top:16px}
+  @media (min-width:820px){ .evo-panel{margin-top:20px} }
+  .evo-list{list-style:none;margin:0;padding:0}
+  .evo-list li{
+    display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;
+  }
+  .evo-list li:last-child{border-bottom:none;padding-bottom:2px}
+  .evo-arrow{color:var(--teal);font-weight:800;font-size:18px}
+  .evo-main{flex:1;min-width:150px}
+  .evo-name{font-size:16px;font-weight:800}
+  .evo-sub{font-size:12.5px;color:var(--sub);font-weight:500;margin-top:1px}
+  .evo-score{text-align:right}
+  .evo-score .pts{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+  .evo-range{font-size:12.5px;color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums}
+  .evo-diff{font-size:12.5px;font-weight:800}
+  .evo-diff.up{color:var(--teal-dark)}
+  .evo-diff.down{color:var(--coral)}
+  .evo-diff.flat{color:var(--sub)}
+  .evo-btn{
+    min-height:44px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;
+    color:#fff;background:var(--teal);border:none;border-radius:999px;
+  }
+  .evo-btn:active{background:var(--teal-dark)}
+  .evo-empty{font-size:14px;color:var(--sub);font-weight:500;line-height:1.7;margin:0}
+
+  details.formula{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 20px}
+  details.formula summary{
+    min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:800;cursor:pointer;list-style:none;
+  }
+  details.formula summary::-webkit-details-marker{display:none}
+  details.formula summary::after{content:"＋";margin-left:auto;color:var(--teal);font-weight:800}
+  details.formula[open] summary::after{content:"－"}
+  .formula-body{padding:0 0 18px;font-size:14px;line-height:1.85;color:var(--sub);font-weight:500}
+  .formula-body code{
+    display:block;background:var(--panel-2);border-radius:12px;padding:12px 14px;margin:10px 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.8;color:var(--ink);
+    white-space:pre-wrap;word-break:break-all;
+  }
+  .formula-body p{margin:8px 0}
+  @media (prefers-reduced-motion: reduce){
+    .gauge-fill,.bar-fill,.iv-fill{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="version-row"><span class="version" id="appVersion"></span></div>
+  <p class="lead">ポケモンの<strong>名前・重さ・高さ・個体値</strong>を入れると、画面表示の四捨五入を補正しておひろめポイントを推定します。名前はひらがなでもカタカナでも検索でき、進化するとポイントがどう変わるかも比べられます。</p>
+
+  <div class="grid">
+    <!-- 入力 -->
+    <section class="panel" aria-labelledby="input-h">
+      <h2 id="input-h"><span class="num">1</span>ポケモンを入力</h2>
+
+      <!-- 候補ボタンは label の外に置く。label の中にあると、iOSで候補を
+           タップしたときにフォーカスが名前欄へ引き戻され、重さ欄へ送れない -->
+      <div class="field">
+        <label for="speciesSearch">ポケモンの名前</label>
+        <span class="search-wrap">
+          <input type="text" id="speciesSearch" placeholder="例：かじっちゅ／カジッチュ" autocomplete="off"
+                 enterkeyhint="next"
+                 role="combobox" aria-expanded="false" aria-controls="candidates" aria-autocomplete="list">
+          <span class="candidates" id="candidates" role="listbox" aria-label="ポケモンの候補"></span>
+        </span>
+        <span class="search-hint">1文字打つごとに、その文字を含むポケモンが候補に出ます。候補をタップして選んでください。アローラ・ガラル・ヒスイなどのすがたも検索できます。</span>
+      </div>
+      <div class="species-meta" id="speciesMeta" aria-live="polite"></div>
+      <div class="evo-up" id="evoUpHint"></div>
+
+      <!-- ゲームの詳細画面と同じ並び：左が重さ、右が高さ -->
+      <div class="two">
+        <label class="field">
+          <span>重さ</span>
+          <span class="unit-wrap">
+            <input type="number" id="weight" inputmode="decimal" enterkeyhint="next" autocomplete="off" step="0.01" min="0">
+            <span class="unit">kg</span>
+          </span>
+          <span class="ratio" id="weightRatio"></span>
+        </label>
+        <label class="field">
+          <span>高さ</span>
+          <span class="unit-wrap">
+            <input type="number" id="height" inputmode="decimal" enterkeyhint="next" autocomplete="off" step="0.01" min="0">
+            <span class="unit">m</span>
+          </span>
+          <span class="ratio" id="heightRatio"></span>
+        </label>
+      </div>
+
+      <div class="iv-head">
+        <span>個体値（各0〜15）</span>
+        <output id="ivSum">合計 0 / 45</output>
+      </div>
+      <div class="iv-rows">
+        <div class="iv-row">
+          <span class="iv-row-label" aria-hidden="true">こうげき</span>
+          <div class="ivsegment" data-idx="0" tabindex="0" role="slider" aria-label="こうげきの個体値" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+            <div class="iv-track"><div class="iv-fill"></div><span class="iv-tick" style="left:33.333%"></span><span class="iv-tick" style="left:66.666%"></span></div>
+          </div>
+          <b class="iv-value" id="ivVal0" aria-hidden="true">0</b>
+        </div>
+        <div class="iv-row">
+          <span class="iv-row-label" aria-hidden="true">ぼうぎょ</span>
+          <div class="ivsegment" data-idx="1" tabindex="0" role="slider" aria-label="ぼうぎょの個体値" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+            <div class="iv-track"><div class="iv-fill"></div><span class="iv-tick" style="left:33.333%"></span><span class="iv-tick" style="left:66.666%"></span></div>
+          </div>
+          <b class="iv-value" id="ivVal1" aria-hidden="true">0</b>
+        </div>
+        <div class="iv-row">
+          <span class="iv-row-label" aria-hidden="true">HP</span>
+          <div class="ivsegment" data-idx="2" tabindex="0" role="slider" aria-label="HPの個体値" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0">
+            <div class="iv-track"><div class="iv-fill"></div><span class="iv-tick" style="left:33.333%"></span><span class="iv-tick" style="left:66.666%"></span></div>
+          </div>
+          <b class="iv-value" id="ivVal2" aria-hidden="true">0</b>
+        </div>
+      </div>
+      <p class="iv-hint">各バーをタップ／ドラッグで入力（目盛りは5と10、15は赤）</p>
+
+      <div class="error" id="error" role="alert"></div>
+      <button type="button" class="reset" id="resetBtn">入力をクリア</button>
+    </section>
+
+    <!-- 結果 -->
+    <section class="panel result-panel" aria-labelledby="result-h">
+      <div class="result-top">
+        <div class="result-label" id="result-h">おひろめポイント（推定）</div>
+        <div class="score-row">
+          <span class="score" id="score">—</span>
+          <span class="score-unit">点</span>
+          <span class="xxl-badge" id="xxlBadge">XXL</span>
+        </div>
+        <div class="gauge" aria-hidden="true"><div class="gauge-fill" id="gaugeFill"></div></div>
+        <div class="gauge-note" id="gaugeNote"></div>
+        <div class="score-sub" id="scoreSub"></div>
+      </div>
+      <div class="result-body">
+        <ul class="breakdown">
+          <li>
+            <div class="bd-head">
+              <span class="bd-name">高さ<small id="heightDetail"></small></span>
+              <span class="bd-pts"><span id="heightPts">—</span> <small>/ 800点</small></span>
+            </div>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" id="heightBar"></div></div>
+          </li>
+          <li>
+            <div class="bd-head">
+              <span class="bd-name">重さ<small id="weightDetail"></small></span>
+              <span class="bd-pts"><span id="weightPts">—</span> <small>/ 150点</small></span>
+            </div>
+            <div class="bar" aria-hidden="true"><div class="bar-fill weight" id="weightBar"></div></div>
+          </li>
+          <li>
+            <div class="bd-head">
+              <span class="bd-name">個体値<small id="ivDetail"></small></span>
+              <span class="bd-pts"><span id="ivPts">—</span> <small>/ 50点</small></span>
+            </div>
+            <div class="bar" aria-hidden="true"><div class="bar-fill iv" id="ivBar"></div></div>
+          </li>
+          <li>
+            <div class="bd-head">
+              <span class="bd-name">XXLボーナス<small id="bonusDetail"></small></span>
+              <span class="bd-pts"><span id="bonusPts">—</span> <small>/ 178点</small></span>
+            </div>
+            <div class="bar" aria-hidden="true"><div class="bar-fill bonus" id="bonusBar"></div></div>
+          </li>
+        </ul>
+        <p class="note">ゲーム画面の高さ・重さは小数第2位までしか表示されません。上の推定は、表示の裏にある本当の値を、サイズの出方の偏り（XXLは上限に近いほど出にくい、など）から逆算して補正したものです。それでも<strong>数点の誤差</strong>は残ります。タイプ別おひろめでは基準ポケモンが変わる回もあります。</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- 進化比較 -->
+  <section class="panel evo-panel" aria-labelledby="evo-h">
+    <h2 id="evo-h"><span class="num">2</span>進化するとどうなる？</h2>
+    <div id="evoArea"></div>
+    <p class="note">XXL個体は、進化先のXXL範囲（1.5倍〜k倍）の中で<strong>同じ位置</strong>になるよう高さが換算されます。たとえば上限1.75倍の種族でほぼ最大の個体は、上限1.55倍の種族に進化してもほぼ最大のままです。XXLでない個体は、高さ・重さの倍率がそのまま引き継がれます。バケッチャ／パンプジンは同じサイズ種同士で比べます。比較には補正後の推定値を使っています。</p>
+    <p class="note"><strong>誤差範囲</strong>は、進化前の表示の四捨五入（小数第2位までなら±0.005）の中で本当の高さ・重さが動きうる幅を、進化後の高さ・重さ・ポイントに換算したものです。進化先の図鑑の重さが大きいほど、重さの範囲は広がります。「進化させてみる」を押した後も、この範囲を引き継いで表示します。</p>
+  </section>
+
+  <details class="formula">
+    <summary>計算式を見る</summary>
+    <div class="formula-body">
+      <code>ポイント = 800 × (高さ ÷ 図鑑の高さ) ÷ k
+         + 150 × (重さ ÷ 図鑑の重さ) ÷ (k + 0.5)
+         + 50 × (個体値の合計 ÷ 45)
+         + (XXLなら 178)</code>
+      <p><strong>k</strong> は種族ごとに決まっているXXLの高さ上限倍率で、通常は1.55・1.75・2.00 のどれかです。XXLの判定は、通常は高さが図鑑の1.5倍以上かどうかで決まります。ヒスイクレベースやブラック／ホワイトキュレムなど、サイズ判定の基準が図鑑の高さとずれている種族では、実際の上限・判定ラインに合わせて計算しています。</p>
+      <p><strong>バケッチャ／パンプジン</strong>はサイズ種（こだましゅ〜ギガだましゅ）ごとに高さの範囲が決まっていて、ギガだましゅだけが常にXXLボーナスをもらえます。この2種はサイズ種ごとの範囲で計算しています。</p>
+      <p>種族データは、2026年12月時点でポケモンGOに実装済みの960種（アローラ・ガラル・ヒスイ・パルデアのすがたなど、フォルム違いを含めて1041件）です。色や模様だけが違うフォルム・コスチュームは、図鑑の高さ・重さが同じなので1件にまとめています。未実装のポケモンは含みません。</p>
+      <p>理論上の上限は、高さ800点＋重さ150点＋個体値50点＋XXLボーナス178点で、およそ <strong>1178点</strong> です。</p>
+      <p><strong>表示の四捨五入と補正</strong>：画面の高さ0.34mは、本当は0.335〜0.345mのどれかです。サイズはまず XXS／XS／平均／XL／XXL のクラスが決まり、その範囲内で高さが決まります。ただしXXLは95%が範囲の下側80%に集中し、上限に近い上側20%は5%しか出ません。この偏りと、重さが高さから一部決まる関係を使って、表示と両立する本当の高さ・重さの期待値を計算し、推定値として出しています。「ありうる範囲」は、四捨五入の幅の中で取りうる最小〜最大で、実際にありうる点数がはみ出さないよう下限は切り捨て・上限は切り上げて表示します。</p>
+      <p>高さ・重さを小数第3位まで入力すると、その桁まで分かっているものとして誤差範囲が狭くなります。</p>
+    </div>
+  </details>
+</div>
+
+<script>
+/* ============================================================
+   バージョン番号
+   修正・アップデートのたびにこのバージョン番号を上げること
+   （小さな修正は0.1刻み、大きな変更は1.0刻み）。
+   表示はページ上部の「Ver. ○.○」に自動で反映される。
+   ============================================================ */
+var APP_VERSION = "1.2";
+document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
+
+/* ============================================================
+   種族データ（2026年12月時点でポケモンGOに実装済みの960種、
+   フォルム違いを含めて1041件）
+   ------------------------------------------------------------
+   [図鑑番号, 名前, 図鑑の高さ(m), 図鑑の重さ(kg), XXL上限倍率k,
+    進化先の添字リスト, 特殊データ(任意)]
+   ・k は通常 1.55 / 1.75 / 2.00。ゲームマスターの
+     pokemonExtendedSettings の xxlUpperBound ÷ 図鑑の高さ。
+   ・特殊データが数値の種族は、サイズ判定の基準が図鑑の高さと
+     ずれている種族（ヒスイクレベース、ブラック／ホワイト
+     キュレムなど）で、その倍率（scale）を表す。
+     高さ倍率 = scale × 本来のサイズ倍率 として扱う。
+   ・特殊データが配列のバケッチャ／パンプジンはサイズ種ごとに
+     高さの範囲が決まっていて、[下限倍率, 上限倍率, XXLボーナス有無]。
+   ============================================================ */
+var SPECIES_DATA=[
+[1,"フシギダネ",0.7,6.9,1.75,[1]],[2,"フシギソウ",1.0,13.0,1.75,[2]],[3,"フシギバナ",2.0,100.0,1.75],[4,"ヒトカゲ",0.6,8.5,1.75,[4]],
+[5,"リザード",1.1,19.0,1.75,[5]],[6,"リザードン",1.7,90.5,1.75],[7,"ゼニガメ",0.5,9.0,1.75,[7]],[8,"カメール",1.0,22.5,1.75,[8]],
+[9,"カメックス",1.6,85.5,1.75],[10,"キャタピー",0.3,2.9,1.75,[10]],[11,"トランセル",0.7,9.9,1.75,[11]],[12,"バタフリー",1.1,32.0,1.75],
+[13,"ビードル",0.3,3.2,1.75,[13]],[14,"コクーン",0.6,10.0,1.75,[14]],[15,"スピアー",1.0,29.5,1.75],[16,"ポッポ",0.3,1.8,1.75,[16]],
+[17,"ピジョン",1.1,30.0,1.75,[17]],[18,"ピジョット",1.5,39.5,1.75],[19,"コラッタ",0.3,3.5,1.75,[20]],[19,"コラッタ（アローラのすがた）",0.3,3.8,1.75,[21]],
+[20,"ラッタ",0.7,18.5,1.75],[20,"ラッタ（アローラのすがた）",0.7,25.5,1.75],[21,"オニスズメ",0.3,2.0,1.75,[23]],[22,"オニドリル",1.2,38.0,1.75],
+[23,"アーボ",2.0,6.9,1.75,[25]],[24,"アーボック",3.5,65.0,1.75],[25,"ピカチュウ",0.4,6.0,1.75,[28]],[26,"ライチュウ（アローラのすがた）",0.7,21.0,1.75],
+[26,"ライチュウ",0.8,30.0,1.75],[27,"サンド",0.6,12.0,1.75,[31]],[27,"サンド（アローラのすがた）",0.7,40.0,1.75,[32]],[28,"サンドパン",1.0,29.5,1.75],
+[28,"サンドパン（アローラのすがた）",1.2,55.0,1.75],[29,"ニドラン♀",0.4,7.0,1.75,[34]],[30,"ニドリーナ",0.8,20.0,1.75,[35]],[31,"ニドクイン",1.3,60.0,2.0],
+[32,"ニドラン♂",0.5,9.0,1.75,[37]],[33,"ニドリーノ",0.9,19.5,1.75,[38]],[34,"ニドキング",1.4,62.0,2.0],[35,"ピッピ",0.6,7.5,1.75,[40]],
+[36,"ピクシー",1.3,40.0,1.75],[37,"ロコン",0.6,9.9,1.75,[43]],[37,"ロコン（アローラのすがた）",0.6,9.9,1.75,[44]],[38,"キュウコン",1.1,19.9,2.0],
+[38,"キュウコン（アローラのすがた）",1.1,19.9,2.0],[39,"プリン",0.5,5.5,1.75,[46]],[40,"プクリン",1.0,12.0,1.75],[41,"ズバット",0.8,7.5,1.75,[48]],
+[42,"ゴルバット",1.6,55.0,1.75,[205]],[43,"ナゾノクサ",0.5,5.4,1.55,[50]],[44,"クサイハナ",0.8,8.6,1.55,[51,218]],[45,"ラフレシア",1.2,18.6,2.0],
+[46,"パラス",0.3,5.4,1.75,[53]],[47,"パラセクト",1.0,29.5,1.75],[48,"コンパン",1.0,30.0,1.55,[55]],[49,"モルフォン",1.5,12.5,1.55],
+[50,"ディグダ",0.2,0.8,2.0,[58]],[50,"ディグダ（アローラのすがた）",0.2,1.0,2.0,[59]],[51,"ダグトリオ",0.7,33.3,1.75],[51,"ダグトリオ（アローラのすがた）",0.7,66.6,1.75],
+[52,"ニャース",0.4,4.2,1.75,[63]],[52,"ニャース（アローラのすがた）",0.4,4.2,1.75,[64]],[52,"ニャース（ガラルのすがた）",0.4,7.5,1.75,[932]],[53,"ペルシアン",1.0,32.0,1.75],
+[53,"ペルシアン（アローラのすがた）",1.1,33.0,1.75],[54,"コダック",0.8,19.6,1.75,[66]],[55,"ゴルダック",1.7,76.6,1.55],[56,"マンキー",0.5,28.0,1.75,[68]],
+[57,"オコリザル",1.0,32.0,1.75,[1027]],[58,"ガーディ",0.7,19.0,1.75,[71]],[58,"ガーディ（ヒスイのすがた）",0.8,22.7,1.75,[72]],[59,"ウインディ",1.9,155.0,1.75],
+[59,"ウインディ（ヒスイのすがた）",2.0,168.0,1.75],[60,"ニョロモ",0.6,12.4,1.75,[74]],[61,"ニョロゾ",1.0,20.0,1.75,[75,222]],[62,"ニョロボン",1.3,54.0,1.75],
+[63,"ケーシィ",0.9,19.5,1.75,[77]],[64,"ユンゲラー",1.3,56.5,1.75,[78]],[65,"フーディン",1.5,48.0,1.75],[66,"ワンリキー",0.8,19.5,1.75,[80]],
+[67,"ゴーリキー",1.5,70.5,1.75,[81]],[68,"カイリキー",1.6,130.0,1.75],[69,"マダツボミ",0.7,4.0,1.55,[83]],[70,"ウツドン",1.0,6.4,2.0,[84]],
+[71,"ウツボット",1.7,15.5,2.0],[72,"メノクラゲ",0.9,45.5,2.0,[86]],[73,"ドククラゲ",1.6,55.0,2.0],[74,"イシツブテ",0.4,20.0,1.75,[89]],
+[74,"イシツブテ（アローラのすがた）",0.4,20.3,1.75,[90]],[75,"ゴローン",1.0,105.0,1.75,[91]],[75,"ゴローン（アローラのすがた）",1.0,110.0,1.75,[92]],[76,"ゴローニャ",1.4,300.0,1.75],
+[76,"ゴローニャ（アローラのすがた）",1.7,316.0,1.75],[77,"ポニータ（ガラルのすがた）",0.8,24.0,1.75,[95]],[77,"ポニータ",1.0,30.0,1.75,[96]],[78,"ギャロップ（ガラルのすがた）",1.7,80.0,1.55],
+[78,"ギャロップ",1.7,95.0,1.55],[79,"ヤドン",1.2,36.0,1.75,[100,237]],[79,"ヤドン（ガラルのすがた）",1.2,36.0,1.75,[99,236]],[80,"ヤドラン（ガラルのすがた）",1.6,70.5,1.75],
+[80,"ヤドラン",1.6,78.5,1.75],[81,"コイル",0.3,6.0,2.0,[102]],[82,"レアコイル",1.0,60.0,2.0,[505]],[83,"カモネギ",0.8,15.0,1.75],
+[83,"カモネギ（ガラルのすがた）",0.8,42.0,1.75,[934]],[84,"ドードー",1.4,39.2,1.55,[106]],[85,"ドードリオ",1.8,85.2,1.55],[86,"パウワウ",1.1,90.0,1.75,[108]],
+[87,"ジュゴン",1.7,120.0,1.75],[88,"ベトベター（アローラのすがた）",0.7,42.0,2.0,[111]],[88,"ベトベター",0.9,30.0,2.0,[112]],[89,"ベトベトン（アローラのすがた）",1.0,52.0,2.0],
+[89,"ベトベトン",1.2,30.0,2.0],[90,"シェルダー",0.3,4.0,1.75,[114]],[91,"パルシェン",1.5,132.5,1.75],[92,"ゴース",1.3,0.1,2.0,[116]],
+[93,"ゴースト",1.6,0.1,2.0,[117]],[94,"ゲンガー",1.5,40.5,2.0],[95,"イワーク",8.8,210.0,1.75,[246]],[96,"スリープ",1.0,32.4,1.75,[120]],
+[97,"スリーパー",1.6,75.6,1.55],[98,"クラブ",0.4,6.5,1.75,[122]],[99,"キングラー",1.3,60.0,2.0],[100,"ビリリダマ",0.5,10.4,2.0,[125]],
+[100,"ビリリダマ（ヒスイのすがた）",0.5,13.0,2.0,[126]],[101,"マルマイン",1.2,66.6,2.0],[101,"マルマイン（ヒスイのすがた）",1.2,71.0,2.0],[102,"タマタマ",0.4,2.5,2.0,[128]],
+[103,"ナッシー",2.0,120.0,2.0],[103,"ナッシー（アローラのすがた）",10.9,415.6,2.0],[104,"カラカラ",0.4,6.5,1.75,[132]],[105,"ガラガラ（アローラのすがた）",1.0,34.0,1.75],
+[105,"ガラガラ",1.0,45.0,1.75],[106,"サワムラー",1.5,49.8,1.55],[107,"エビワラー",1.4,50.2,1.55],[108,"ベロリンガ",1.2,65.5,1.75,[506]],
+[109,"ドガース",0.6,1.0,2.0,[137]],[110,"マタドガス",1.2,9.5,2.0],[110,"マタドガス（ガラルのすがた）",3.0,16.0,1.75],[111,"サイホーン",1.0,115.0,1.75,[140]],
+[112,"サイドン",1.9,120.0,1.75,[507]],[113,"ラッキー",1.1,34.6,1.75,[283]],[114,"モンジャラ",1.0,35.0,2.0,[508]],[115,"ガルーラ",2.2,80.0,1.75],
+[116,"タッツー",0.4,8.0,1.75,[145]],[117,"シードラ",1.2,25.0,2.0,[271]],[118,"トサキント",0.6,15.0,2.0,[147]],[119,"アズマオウ",1.3,39.0,2.0],
+[120,"ヒトデマン",0.8,34.5,1.75,[149]],[121,"スターミー",1.1,80.0,1.75],[122,"バリヤード",1.3,54.5,1.55],[122,"バリヤード（ガラルのすがた）",1.4,56.8,1.55,[935]],
+[123,"ストライク",1.5,56.0,1.75,[251]],[124,"ルージュラ",1.4,40.6,1.55],[125,"エレブー",1.1,30.0,1.75,[509]],[126,"ブーバー",1.3,44.5,1.75,[510]],
+[127,"カイロス",1.5,55.0,1.75],[128,"ケンタロス（パルデアのすがた・ブレイズしゅ）",1.4,85.0,1.75],[128,"ケンタロス",1.4,88.4,1.75],[128,"ケンタロス（パルデアのすがた・ウォーターしゅ）",1.4,110.0,1.75],
+[128,"ケンタロス（パルデアのすがた・コンバットしゅ）",1.4,115.0,1.75],[129,"コイキング",0.9,10.0,2.0,[162]],[130,"ギャラドス",6.5,235.0,2.0],[131,"ラプラス",2.5,220.0,1.75],
+[132,"メタモン",0.3,4.0,2.0],[133,"イーブイ",0.3,6.5,1.75,[166,167,168,233,234,513,514,758]],[134,"シャワーズ",1.0,29.0,1.55],[135,"サンダース",0.8,24.5,1.55],
+[136,"ブースター",0.9,25.0,1.55],[137,"ポリゴン",0.8,36.5,2.0,[274]],[138,"オムナイト",0.4,7.5,2.0,[171]],[139,"オムスター",1.0,35.0,2.0],
+[140,"カブト",0.5,11.5,2.0,[173]],[141,"カブトプス",1.3,40.5,2.0],[142,"プテラ",1.8,59.0,2.0],[143,"カビゴン",2.1,460.0,1.75],
+[144,"フリーザー（ガラルのすがた）",1.7,50.9,1.75],[144,"フリーザー",1.7,55.4,1.75],[145,"サンダー",1.6,52.6,1.75],[145,"サンダー（ガラルのすがた）",1.6,58.2,1.75],
+[146,"ファイヤー",2.0,60.0,1.75],[146,"ファイヤー（ガラルのすがた）",2.0,66.0,1.75],[147,"ミニリュウ",1.8,3.3,1.75,[183]],[148,"ハクリュー",4.0,16.5,1.75,[184]],
+[149,"カイリュー",2.2,210.0,1.75],[150,"ミュウツー",2.0,122.0,1.75],[151,"ミュウ",0.4,4.0,1.75],[152,"チコリータ",0.89,6.4,1.55,[188]],
+[153,"ベイリーフ",1.19,15.8,1.55,[189]],[154,"メガニウム",1.8,100.5,1.55],[155,"ヒノアラシ",0.51,7.9,1.75,[191]],[156,"マグマラシ",0.89,19.0,1.75,[193]],
+[157,"バクフーン（ヒスイのすがた）",1.6,69.8,1.75],[157,"バクフーン",1.7,79.5,1.75],[158,"ワニノコ",0.61,9.5,1.55,[195]],[159,"アリゲイツ",1.09,25.0,1.55,[196]],
+[160,"オーダイル",2.31,88.8,1.55],[161,"オタチ",0.79,6.0,1.75,[198]],[162,"オオタチ",1.8,32.5,1.55],[163,"ホーホー",0.71,21.2,1.75,[200]],
+[164,"ヨルノズク",1.6,40.8,1.75],[165,"レディバ",0.99,10.8,1.75,[202]],[166,"レディアン",1.4,35.6,1.75],[167,"イトマル",0.51,8.5,1.75,[204]],
+[168,"アリアドス",1.09,33.5,1.75],[169,"クロバット",1.8,75.0,1.75],[170,"チョンチー",0.51,12.0,2.0,[207]],[171,"ランターン",1.19,22.5,2.0],
+[172,"ピチュー",0.3,2.0,1.75,[26]],[173,"ピィ",0.3,3.0,1.75,[39]],[174,"ププリン",0.3,1.0,1.75,[45]],[175,"トゲピー",0.3,1.5,1.75,[212]],
+[176,"トゲチック",0.61,3.2,1.75,[511]],[177,"ネイティ",0.2,2.0,1.75,[214]],[178,"ネイティオ",1.5,15.0,1.75],[179,"メリープ",0.61,7.8,1.75,[216]],
+[180,"モココ",0.79,13.3,1.75,[217]],[181,"デンリュウ",1.4,61.5,1.75],[182,"キレイハナ",0.41,5.8,2.0],[183,"マリル",0.41,8.5,1.75,[220]],
+[184,"マリルリ",0.79,28.5,1.75],[185,"ウソッキー",1.19,38.0,2.0],[186,"ニョロトノ",1.09,33.9,1.75],[187,"ハネッコ",0.41,0.5,1.75,[224]],
+[188,"ポポッコ",0.61,1.0,1.75,[225]],[189,"ワタッコ",0.79,3.0,1.75],[190,"エイパム",0.79,11.5,1.75,[467]],[191,"ヒマナッツ",0.3,1.8,2.0,[228]],
+[192,"キマワリ",0.79,8.5,2.0],[193,"ヤンヤンマ",1.19,38.0,1.75,[512]],[194,"ウパー",0.41,8.5,1.75,[232]],[194,"ウパー（パルデアのすがた）",0.41,11.0,1.75,[1028]],
+[195,"ヌオー",1.4,75.0,1.55],[196,"エーフィ",0.89,26.5,1.55],[197,"ブラッキー",0.99,27.0,1.55],[198,"ヤミカラス",0.51,2.1,2.0,[473]],
+[199,"ヤドキング（ガラルのすがた）",1.8,79.5,1.55],[199,"ヤドキング",2.01,79.5,1.55],[200,"ムウマ",0.71,1.0,1.75,[472]],[201,"アンノーン",0.51,5.0,1.75],
+[202,"ソーナンス",1.3,28.5,1.75],[203,"キリンリキ",1.5,41.5,1.75],[204,"クヌギダマ",0.61,7.2,1.75,[243]],[205,"フォレトス",1.19,125.8,1.75],
+[206,"ノコッチ",1.5,14.0,1.75,[1029,1030]],[207,"グライガー",1.09,64.8,1.75,[515]],[208,"ハガネール",9.19,400.0,1.75],[209,"ブルー",0.61,7.8,1.75,[248]],
+[210,"グランブル",1.4,48.7,1.75],[211,"ハリーセン",0.51,3.9,1.75],[211,"ハリーセン（ヒスイのすがた）",0.51,3.9,1.75,[959]],[212,"ハッサム",2.01,125.0,1.55],
+[213,"ツボツボ",0.61,20.5,1.75],[214,"ヘラクロス",1.5,54.0,1.75],[215,"ニューラ",0.89,28.0,1.75,[504]],[215,"ニューラ（ヒスイのすがた）",0.9,27.0,1.75,[958]],
+[216,"ヒメグマ",0.61,8.8,1.75,[257]],[217,"リングマ",1.8,125.8,1.75,[957]],[218,"マグマッグ",0.71,35.0,1.75,[259]],[219,"マグカルゴ",0.79,55.0,1.75],
+[220,"ウリムー",0.41,6.5,1.75,[261]],[221,"イノムー",1.09,55.8,1.75,[516]],[222,"サニーゴ（ガラルのすがた）",0.61,0.5,2.0,[933]],[222,"サニーゴ",0.61,5.0,2.0],
+[223,"テッポウオ",0.61,12.0,1.75,[265]],[224,"オクタン",0.89,28.5,2.0],[225,"デリバード",0.89,16.0,1.75],[226,"マンタイン",2.11,220.0,2.0],
+[227,"エアームド",1.7,50.5,2.0],[228,"デルビル",0.61,10.8,1.75,[270]],[229,"ヘルガー",1.4,35.0,1.75],[230,"キングドラ",1.8,152.0,1.75],
+[231,"ゴマゾウ",0.51,33.5,2.0,[273]],[232,"ドンファン",1.09,120.0,2.0],[233,"ポリゴン２",0.61,32.5,2.0,[517]],[234,"オドシシ",1.4,71.2,1.75],
+[235,"ドーブル",1.19,58.0,1.75],[236,"バルキー",0.71,21.0,1.75,[133,134,278]],[237,"カポエラー",1.4,48.0,1.75],[238,"ムチュール",0.41,6.0,1.75,[153]],
+[239,"エレキッド",0.61,23.5,1.75,[154]],[240,"ブビィ",0.71,21.4,1.75,[155]],[241,"ミルタンク",1.19,75.5,1.75],[242,"ハピナス",1.5,46.8,1.75],
+[243,"ライコウ",1.91,178.0,1.75],[244,"エンテイ",2.11,198.0,1.75],[245,"スイクン",2.01,187.0,1.75],[246,"ヨーギラス",0.61,72.0,1.75,[288]],
+[247,"サナギラス",1.19,152.0,1.75,[289]],[248,"バンギラス",2.01,202.0,2.0],[249,"ルギア",5.21,216.0,1.75],[250,"ホウオウ",3.81,199.0,1.75],
+[251,"セレビィ",0.61,5.0,1.75],[252,"キモリ",0.51,5.0,1.55,[294]],[253,"ジュプトル",0.89,21.6,1.55,[295]],[254,"ジュカイン",1.7,52.2,1.55],
+[255,"アチャモ",0.41,2.5,1.55,[297]],[256,"ワカシャモ",0.89,19.5,1.55,[298]],[257,"バシャーモ",1.91,52.0,1.55],[258,"ミズゴロウ",0.41,7.6,1.55,[300]],
+[259,"ヌマクロー",0.71,28.0,1.55,[301]],[260,"ラグラージ",1.5,81.9,1.55],[261,"ポチエナ",0.51,13.6,1.75,[303]],[262,"グラエナ",0.99,37.0,1.75],
+[263,"ジグザグマ",0.4,17.5,1.75,[306]],[263,"ジグザグマ（ガラルのすがた）",0.4,17.5,1.75,[307]],[264,"マッスグマ",0.5,32.5,1.75],[264,"マッスグマ（ガラルのすがた）",0.5,32.5,1.75,[931]],
+[265,"ケムッソ",0.3,3.6,1.75,[309,311]],[266,"カラサリス",0.61,10.0,1.75,[310]],[267,"アゲハント",0.99,28.4,1.75],[268,"マユルド",0.71,11.5,1.75,[312]],
+[269,"ドクケイル",1.19,31.6,1.75],[270,"ハスボー",0.51,2.6,2.0,[314]],[271,"ハスブレロ",1.19,32.5,1.75,[315]],[272,"ルンパッパ",1.5,55.0,1.75],
+[273,"タネボー",0.51,4.0,1.75,[317]],[274,"コノハナ",0.99,28.0,1.75,[318]],[275,"ダーテング",1.3,59.6,1.75],[276,"スバメ",0.3,2.3,2.0,[320]],
+[277,"オオスバメ",0.71,19.8,2.0],[278,"キャモメ",0.61,9.5,1.75,[322]],[279,"ペリッパー",1.19,28.0,1.75],[280,"ラルトス",0.41,6.6,1.75,[324]],
+[281,"キルリア",0.79,20.2,1.75,[325,518]],[282,"サーナイト",1.6,48.4,1.55],[283,"アメタマ",0.51,1.7,1.75,[327]],[284,"アメモース",0.79,3.6,1.75],
+[285,"キノココ",0.41,4.5,1.75,[329]],[286,"キノガッサ",1.19,39.2,1.75],[287,"ナマケロ",0.79,24.0,1.75,[331]],[288,"ヤルキモノ",1.4,46.5,1.55,[332]],
+[289,"ケッキング",2.01,130.5,1.55],[290,"ツチニン",0.51,5.5,1.75,[334]],[291,"テッカニン",0.79,12.0,1.75],[292,"ヌケニン",0.79,1.2,1.75],
+[293,"ゴニョニョ",0.61,16.3,1.75,[337]],[294,"ドゴーム",0.99,40.5,1.75,[338]],[295,"バクオング",1.5,84.0,1.55],[296,"マクノシタ",0.99,86.4,1.75,[340]],
+[297,"ハリテヤマ",2.31,253.8,1.55],[298,"ルリリ",0.2,2.0,1.75,[219]],[299,"ノズパス",0.99,97.0,2.0,[519]],[300,"エネコ",0.61,11.0,1.55,[344]],
+[301,"エネコロロ",1.09,32.6,1.55],[302,"ヤミラミ",0.51,11.0,1.75],[303,"クチート",0.61,11.5,1.75],[304,"ココドラ",0.41,60.0,2.0,[348]],
+[305,"コドラ",0.89,120.0,2.0,[349]],[306,"ボスゴドラ",2.11,360.0,2.0],[307,"アサナン",0.61,11.2,1.55,[351]],[308,"チャーレム",1.3,31.5,1.55],
+[309,"ラクライ",0.61,15.2,1.75,[353]],[310,"ライボルト",1.5,40.2,1.55],[311,"プラスル",0.41,4.2,1.75],[312,"マイナン",0.41,4.2,1.75],
+[313,"バルビート",0.71,17.7,1.75],[314,"イルミーゼ",0.61,17.7,1.75],[315,"ロゼリア",0.3,2.0,1.75,[450]],[316,"ゴクリン",0.41,10.3,2.0,[360]],
+[317,"マルノーム",1.7,80.0,2.0],[318,"キバニア",0.79,20.8,2.0,[362]],[319,"サメハダー",1.8,88.8,2.0],[320,"ホエルコ",2.01,130.0,2.0,[364]],
+[321,"ホエルオー",14.5,398.0,2.0],[322,"ドンメル",0.71,24.0,1.55,[366]],[323,"バクーダ",1.91,220.0,1.55],[324,"コータス",0.51,80.4,1.75],
+[325,"バネブー",0.71,30.6,1.55,[369]],[326,"ブーピッグ",0.89,71.5,1.75],[327,"パッチール",1.09,5.0,1.55],[328,"ナックラー",0.71,15.0,1.75,[372]],
+[329,"ビブラーバ",1.09,15.3,1.75,[373]],[330,"フライゴン",2.01,82.0,2.0],[331,"サボネア",0.41,51.3,2.0,[375]],[332,"ノクタス",1.3,77.4,2.0],
+[333,"チルット",0.41,1.2,1.75,[377]],[334,"チルタリス",1.09,20.6,1.75],[335,"ザングース",1.3,40.3,1.75],[336,"ハブネーク",2.69,52.5,1.55],
+[337,"ルナトーン",0.99,168.0,2.0],[338,"ソルロック",1.19,154.0,2.0],[339,"ドジョッチ",0.41,1.9,2.0,[383]],[340,"ナマズン",0.89,23.6,2.0],
+[341,"ヘイガニ",0.61,11.5,1.75,[385]],[342,"シザリガー",1.09,32.8,1.75],[343,"ヤジロン",0.51,21.5,1.75,[387]],[344,"ネンドール",1.5,108.0,1.75],
+[345,"リリーラ",0.99,23.8,2.0,[389]],[346,"ユレイドル",1.5,60.4,2.0],[347,"アノプス",0.71,12.5,1.75,[391]],[348,"アーマルド",1.5,68.2,2.0],
+[349,"ヒンバス",0.61,7.4,2.0,[393]],[350,"ミロカロス",6.2,162.0,2.0],[351,"ポワルン",0.3,0.8,1.75],[352,"カクレオン",0.99,22.0,1.55],
+[353,"カゲボウズ",0.61,2.3,1.75,[397]],[354,"ジュペッタ",1.09,12.5,1.75],[355,"ヨマワル",0.79,15.0,1.75,[399]],[356,"サマヨール",1.6,30.6,1.55,[520]],
+[357,"トロピウス",2.01,100.0,2.0],[358,"チリーン",0.61,1.0,1.55],[359,"アブソル",1.2,47.0,1.75],[360,"ソーナノ",0.61,14.0,1.75,[240]],
+[361,"ユキワラシ",0.71,16.8,1.75,[405,521]],[362,"オニゴーリ",1.5,256.5,1.75],[363,"タマザラシ",0.79,39.5,1.75,[407]],[364,"トドグラー",1.09,87.6,1.75,[408]],
+[365,"トドゼルガ",1.4,150.6,1.75],[366,"パールル",0.41,52.5,2.0,[410,411]],[367,"ハンテール",1.7,27.0,2.0],[368,"サクラビス",1.8,22.6,2.0],
+[369,"ジーランス",0.99,23.4,2.0],[370,"ラブカス",0.61,8.7,2.0],[371,"タツベイ",0.61,42.1,1.75,[415]],[372,"コモルー",1.09,110.5,1.75,[416]],
+[373,"ボーマンダ",1.5,102.6,2.0],[374,"ダンバル",0.61,95.2,2.0,[418]],[375,"メタング",1.19,202.5,2.0,[419]],[376,"メタグロス",1.6,550.0,2.0],
+[377,"レジロック",1.7,230.0,1.55],[378,"レジアイス",1.8,175.0,1.55],[379,"レジスチル",1.91,205.0,1.55],[380,"ラティアス",1.4,40.0,1.55],
+[381,"ラティオス",2.01,60.0,1.55],[382,"カイオーガ",4.5,352.0,1.55],[383,"グラードン",3.51,950.0,1.55],[384,"レックウザ",7.01,206.5,1.55],
+[385,"ジラーチ",0.3,1.1,1.55],[386,"デオキシス",1.7,60.8,1.55],[387,"ナエトル",0.4,10.2,1.55,[431]],[388,"ハヤシガメ",1.1,97.0,1.55,[432]],
+[389,"ドダイトス",2.2,310.0,1.55],[390,"ヒコザル",0.5,6.2,1.75,[434]],[391,"モウカザル",0.9,22.0,1.75,[435]],[392,"ゴウカザル",1.2,55.0,1.75],
+[393,"ポッチャマ",0.4,5.2,1.75,[437]],[394,"ポッタイシ",0.8,23.0,1.75,[438]],[395,"エンペルト",1.7,84.5,1.75],[396,"ムックル",0.3,2.0,1.75,[440]],
+[397,"ムクバード",0.6,15.5,1.75,[441]],[398,"ムクホーク",1.2,24.9,1.75],[399,"ビッパ",0.5,20.0,1.75,[443]],[400,"ビーダル",1.0,31.5,1.75],
+[401,"コロボーシ",0.3,2.2,1.75,[445]],[402,"コロトック",1.0,25.5,1.55],[403,"コリンク",0.5,9.5,1.75,[447]],[404,"ルクシオ",0.9,30.5,1.75,[448]],
+[405,"レントラー",1.4,42.0,1.75],[406,"スボミー",0.2,1.2,1.75,[358]],[407,"ロズレイド",0.9,14.5,1.75],[408,"ズガイドス",0.9,31.5,2.0,[452]],
+[409,"ラムパルド",1.6,102.5,2.0],[410,"タテトプス",0.5,57.0,2.0,[454]],[411,"トリデプス",1.3,149.5,2.0],[412,"ミノムッチ",0.2,3.4,1.75,[456,457]],
+[413,"ミノマダム",0.5,6.5,1.75],[414,"ガーメイル",0.9,23.3,1.75],[415,"ミツハニー",0.3,5.5,1.75,[459]],[416,"ビークイン",1.2,38.5,1.75],
+[417,"パチリス",0.4,3.9,1.75],[418,"ブイゼル",0.7,29.5,1.75,[462]],[419,"フローゼル",1.1,33.5,1.75],[420,"チェリンボ",0.4,3.3,2.0,[464]],
+[421,"チェリム",0.5,9.3,2.0],[422,"カラナクシ",0.3,6.3,1.75,[466]],[423,"トリトドン",0.9,29.9,1.75],[424,"エテボース",1.2,20.3,1.55],
+[425,"フワンテ",0.4,1.2,2.0,[469]],[426,"フワライド",1.2,15.0,2.0],[427,"ミミロル",0.4,5.5,1.75,[471]],[428,"ミミロップ",1.2,33.3,1.55],
+[429,"ムウマージ",0.9,4.4,2.0],[430,"ドンカラス",0.9,27.3,2.0],[431,"ニャルマー",0.5,3.9,1.75,[475]],[432,"ブニャット",1.0,43.8,1.55],
+[433,"リーシャン",0.2,0.6,1.75,[401]],[434,"スカンプー",0.4,19.2,1.75,[478]],[435,"スカタンク",1.0,38.0,1.55],[436,"ドーミラー",0.5,60.5,1.75,[480]],
+[437,"ドータクン",1.3,187.0,1.75],[438,"ウソハチ",0.5,15.0,1.75,[221]],[439,"マネネ",0.6,13.0,1.75,[150]],[440,"ピンプク",0.6,24.4,1.75,[141]],
+[441,"ペラップ",0.5,1.9,1.75],[442,"ミカルゲ",1.0,108.0,2.0],[443,"フカマル",0.7,20.5,2.0,[487]],[444,"ガバイト",1.4,56.0,2.0,[488]],
+[445,"ガブリアス",1.9,95.0,2.0],[446,"ゴンベ",0.6,105.0,1.75,[175]],[447,"リオル",0.7,20.2,1.75,[491]],[448,"ルカリオ",1.2,54.0,1.75],
+[449,"ヒポポタス",0.8,49.5,1.75,[493]],[450,"カバルドン",2.0,300.0,1.55],[451,"スコルピ",0.8,12.0,1.75,[495]],[452,"ドラピオン",1.3,61.5,1.55],
+[453,"グレッグル",0.7,23.0,1.75,[497]],[454,"ドクロッグ",1.3,44.4,1.55],[455,"マスキッパ",1.4,27.0,2.0],[456,"ケイコウオ",0.4,7.0,2.0,[500]],
+[457,"ネオラント",1.2,24.0,2.0],[458,"タマンタ",1.0,65.0,2.0,[267]],[459,"ユキカブリ",1.0,50.5,1.75,[503]],[460,"ユキノオー",2.2,135.5,1.75],
+[461,"マニューラ",1.1,34.0,1.55],[462,"ジバコイル",1.2,180.0,1.75],[463,"ベロベルト",1.7,140.0,1.55],[464,"ドサイドン",2.4,282.8,1.55],
+[465,"モジャンボ",2.0,128.6,1.75],[466,"エレキブル",1.8,138.6,1.55],[467,"ブーバーン",1.6,68.0,1.75],[468,"トゲキッス",1.5,38.0,1.75],
+[469,"メガヤンマ",1.9,51.5,1.55],[470,"リーフィア",1.0,25.5,1.55],[471,"グレイシア",0.8,25.9,1.55],[472,"グライオン",2.0,42.5,1.55],
+[473,"マンムー",2.5,291.0,1.75],[474,"ポリゴンＺ",0.9,34.0,2.0],[475,"エルレイド",1.6,52.0,1.55],[476,"ダイノーズ",1.4,340.0,1.75],
+[477,"ヨノワール",2.2,106.6,1.75],[478,"ユキメノコ",1.3,26.6,1.55],[479,"ロトム",0.3,0.3,1.75],[480,"ユクシー",0.3,0.3,1.75],
+[481,"エムリット",0.3,0.3,1.75],[482,"アグノム",0.3,0.3,1.75],[483,"ディアルガ",5.4,683.0,1.55],[483,"ディアルガ（オリジンフォルム）",7.0,850.0,1.55],
+[484,"パルキア",4.2,336.0,1.55],[484,"パルキア（オリジンフォルム）",6.3,660.0,1.55],[485,"ヒードラン",1.7,430.0,1.55],[486,"レジギガス",3.7,420.0,1.55],
+[487,"ギラティナ（アナザーフォルム）",4.5,750.0,1.55],[487,"ギラティナ（オリジンフォルム）",6.9,650.0,1.55],[488,"クレセリア",1.5,85.6,1.55],[491,"ダークライ",1.5,50.5,1.55],
+[492,"シェイミ（ランドフォルム）",0.2,2.1,1.55],[492,"シェイミ（スカイフォルム）",0.4,5.2,1.55],[494,"ビクティニ",0.4,4.0,1.55],[495,"ツタージャ",0.6,8.1,1.55,[540]],
+[496,"ジャノビー",0.8,16.0,1.55,[541]],[497,"ジャローダ",3.3,63.0,1.55],[498,"ポカブ",0.5,9.9,1.55,[543]],[499,"チャオブー",1.0,55.5,1.55,[544]],
+[500,"エンブオー",1.6,150.0,1.55],[501,"ミジュマル",0.5,5.9,1.55,[546]],[502,"フタチマル",0.8,24.5,1.55,[548]],[503,"ダイケンキ（ヒスイのすがた）",1.5,58.2,1.55],
+[503,"ダイケンキ",1.5,94.6,1.55],[504,"ミネズミ",0.5,11.6,1.55,[550]],[505,"ミルホッグ",1.1,27.0,1.55],[506,"ヨーテリー",0.4,4.1,1.75,[552]],
+[507,"ハーデリア",0.9,14.7,1.75,[553]],[508,"ムーランド",1.2,61.0,1.55],[509,"チョロネコ",0.4,10.1,1.75,[555]],[510,"レパルダス",1.1,37.5,1.55],
+[511,"ヤナップ",0.6,10.5,1.75,[557]],[512,"ヤナッキー",1.1,30.5,1.75],[513,"バオップ",0.6,11.0,1.75,[559]],[514,"バオッキー",1.0,28.0,1.75],
+[515,"ヒヤップ",0.6,13.5,1.75,[561]],[516,"ヒヤッキー",1.0,29.0,1.75],[517,"ムンナ",0.6,23.3,1.75,[563]],[518,"ムシャーナ",1.1,60.5,1.55],
+[519,"マメパト",0.3,2.1,1.75,[565]],[520,"ハトーボー",0.6,15.0,1.75,[566]],[521,"ケンホロウ",1.2,29.0,1.75],[522,"シママ",0.8,29.8,1.75,[568]],
+[523,"ゼブライカ",1.6,79.5,1.75],[524,"ダンゴロ",0.4,18.0,1.75,[570]],[525,"ガントル",0.9,102.0,2.0,[571]],[526,"ギガイアス",1.7,260.0,2.0],
+[527,"コロモリ",0.4,2.1,1.75,[573]],[528,"ココロモリ",0.9,10.5,1.75],[529,"モグリュー",0.3,8.5,1.75,[575]],[530,"ドリュウズ",0.7,40.4,1.75],
+[531,"タブンネ",1.1,31.0,1.55],[532,"ドッコラー",0.6,12.5,1.75,[578]],[533,"ドテッコツ",1.2,40.0,1.55,[579]],[534,"ローブシン",1.4,87.0,1.55],
+[535,"オタマロ",0.5,4.5,1.55,[581]],[536,"ガマガル",0.8,17.0,1.55,[582]],[537,"ガマゲロゲ",1.5,62.0,1.55],[538,"ナゲキ",1.3,55.5,1.55],
+[539,"ダゲキ",1.4,51.0,1.55],[540,"クルミル",0.3,2.5,1.75,[586]],[541,"クルマユ",0.5,7.3,1.75,[587]],[542,"ハハコモリ",1.2,20.5,1.55],
+[543,"フシデ",0.4,5.3,1.75,[589]],[544,"ホイーガ",1.2,58.5,1.55,[590]],[545,"ペンドラー",2.5,200.5,1.55],[546,"モンメン",0.3,0.6,1.75,[592]],
+[547,"エルフーン",0.7,6.6,1.75],[548,"チュリネ",0.5,6.6,2.0,[594]],[549,"ドレディア",1.1,16.3,1.55],[549,"ドレディア（ヒスイのすがた）",1.2,19.2,1.4208,[],0.9167],
+[550,"バスラオ",1.0,18.0,2.0],[551,"メグロコ",0.7,15.2,1.75,[598]],[552,"ワルビル",1.0,33.4,1.75,[599]],[553,"ワルビアル",1.5,96.3,1.75],
+[554,"ダルマッカ",0.6,37.5,1.55,[602]],[554,"ダルマッカ（ガラルのすがた）",0.7,40.0,1.55,[603]],[555,"ヒヒダルマ",1.3,92.9,1.55],[555,"ヒヒダルマ（ガラルのすがた）",1.7,120.0,1.55],
+[556,"マラカッチ",1.0,28.0,2.0],[557,"イシズマイ",0.3,14.5,1.75,[606]],[558,"イワパレス",1.4,200.0,1.75],[559,"ズルッグ",0.6,11.8,1.75,[608]],
+[560,"ズルズキン",1.1,30.0,1.75],[561,"シンボラー",1.4,14.0,1.75],[562,"デスマス",0.5,1.5,1.75,[612]],[562,"デスマス（ガラルのすがた）",0.5,1.5,1.75,[936]],
+[563,"デスカーン",1.7,76.5,1.55],[564,"プロトーガ",0.7,16.5,2.0,[614]],[565,"アバゴーラ",1.2,81.0,2.0],[566,"アーケン",0.5,9.5,2.0,[616]],
+[567,"アーケオス",1.4,32.0,2.0],[568,"ヤブクロン",0.6,31.0,1.55,[618]],[569,"ダストダス",1.9,107.3,1.55],[570,"ゾロア",0.7,12.5,1.75,[621]],
+[570,"ゾロア（ヒスイのすがた）",0.7,12.5,1.75,[622]],[571,"ゾロアーク",1.6,81.1,1.55],[571,"ゾロアーク（ヒスイのすがた）",1.6,81.1,1.55],[572,"チラーミィ",0.4,5.8,1.75,[624]],
+[573,"チラチーノ",0.5,7.5,1.75],[574,"ゴチム",0.4,5.8,1.75,[626]],[575,"ゴチミル",0.7,18.0,1.75,[627]],[576,"ゴチルゼル",1.5,44.0,1.55],
+[577,"ユニラン",0.3,1.0,1.75,[629]],[578,"ダブラン",0.6,8.0,1.75,[630]],[579,"ランクルス",1.0,20.1,1.75],[580,"コアルヒー",0.5,5.5,1.75,[632]],
+[581,"スワンナ",1.3,24.2,1.75],[582,"バニプッチ",0.4,5.7,1.75,[634]],[583,"バニリッチ",1.1,41.0,1.55,[635]],[584,"バイバニラ",1.3,57.5,1.55],
+[585,"シキジカ",0.6,19.5,1.75,[637]],[586,"メブキジカ",1.9,92.5,1.55],[587,"エモンガ",0.4,5.0,1.75],[588,"カブルモ",0.5,5.9,1.75,[640]],
+[589,"シュバルゴ",1.0,33.0,1.55],[590,"タマゲタケ",0.2,1.0,2.0,[642]],[591,"モロバレル",0.6,10.5,1.55],[592,"プルリル",1.2,33.0,1.55,[644]],
+[593,"ブルンゲル",2.2,135.0,1.55],[594,"ママンボウ",1.2,31.6,2.0],[595,"バチュル",0.1,0.6,1.55,[647]],[596,"デンチュラ",0.8,14.3,1.55],
+[597,"テッシード",0.6,18.8,2.0,[649]],[598,"ナットレイ",1.0,110.0,2.0],[599,"ギアル",0.3,21.0,2.0,[651]],[600,"ギギアル",0.6,51.0,2.0,[652]],
+[601,"ギギギアル",0.6,81.0,2.0],[602,"シビシラス",0.2,0.3,2.0,[654]],[603,"シビビール",1.2,22.0,2.0,[655]],[604,"シビルドン",2.1,80.5,2.0],
+[605,"リグレー",0.5,9.0,1.75,[657]],[606,"オーベム",1.0,34.5,1.75],[607,"ヒトモシ",0.3,3.1,1.75,[659]],[608,"ランプラー",0.6,13.0,2.0,[660]],
+[609,"シャンデラ",1.0,34.3,2.0],[610,"キバゴ",0.6,18.0,1.75,[662]],[611,"オノンド",1.0,36.0,2.0,[663]],[612,"オノノクス",1.8,105.5,2.0],
+[613,"クマシュン",0.5,8.5,1.55,[665]],[614,"ツンベアー",2.6,260.0,1.55],[615,"フリージオ",1.1,148.0,2.0],[616,"チョボマキ",0.4,7.7,1.75,[668]],
+[617,"アギルダー",0.8,25.3,1.75],[618,"マッギョ",0.7,11.0,1.75],[618,"マッギョ（ガラルのすがた）",0.7,20.5,1.75],[619,"コジョフー",0.9,20.0,1.75,[672]],
+[620,"コジョンド",1.4,35.5,1.55],[621,"クリムガン",1.6,139.0,2.0],[622,"ゴビット",1.0,92.0,2.0,[675]],[623,"ゴルーグ",2.8,330.0,2.0],
+[624,"コマタナ",0.5,10.2,1.75,[677]],[625,"キリキザン",1.6,70.0,1.55,[1031]],[626,"バッフロン",1.6,94.6,1.55],[627,"ワシボン",0.5,10.5,1.75,[680]],
+[628,"ウォーグル",1.5,41.0,1.75],[628,"ウォーグル（ヒスイのすがた）",1.7,43.4,1.75],[629,"バルチャイ",0.5,9.0,1.75,[683]],[630,"バルジーナ",1.2,39.5,2.0],
+[631,"クイタラン",1.4,58.0,1.75],[632,"アイアント",0.3,33.0,1.75],[633,"モノズ",0.8,17.3,1.75,[687]],[634,"ジヘッド",1.4,50.0,1.75,[688]],
+[635,"サザンドラ",1.8,160.0,1.75],[636,"メラルバ",1.1,28.8,1.75,[690]],[637,"ウルガモス",1.6,46.0,1.75],[638,"コバルオン",2.1,250.0,1.55],
+[639,"テラキオン",1.9,260.0,1.55],[640,"ビリジオン",2.0,200.0,1.55],[641,"トルネロス（れいじゅうフォルム）",1.4,63.0,1.55],[641,"トルネロス（けしんフォルム）",1.5,63.0,1.55],
+[642,"ボルトロス（けしんフォルム）",1.5,61.0,1.55],[642,"ボルトロス（れいじゅうフォルム）",3.0,61.0,1.55],[643,"レシラム",3.2,330.0,1.55],[644,"ゼクロム",2.9,345.0,1.55],
+[645,"ランドロス（れいじゅうフォルム）",1.3,68.0,1.55],[645,"ランドロス（けしんフォルム）",1.5,68.0,1.55],[646,"キュレム",3.0,325.0,1.55],[646,"キュレム（ブラックキュレム）",3.3,325.0,1.4091,[],0.9091],
+[646,"キュレム（ホワイトキュレム）",3.6,325.0,1.2917,[],0.8333],[647,"ケルディオ",1.4,48.5,1.55],[648,"メロエッタ",0.6,6.5,1.55],[649,"ゲノセクト",1.5,82.5,1.55],
+[650,"ハリマロン",0.4,9.0,1.75,[709]],[651,"ハリボーグ",0.7,29.0,1.75,[710]],[652,"ブリガロン",1.6,90.0,1.75],[653,"フォッコ",0.4,9.4,1.75,[712]],
+[654,"テールナー",1.0,14.5,1.75,[713]],[655,"マフォクシー",1.5,39.0,1.75],[656,"ケロマツ",0.3,7.0,1.75,[715]],[657,"ゲコガシラ",0.6,10.9,1.75,[716]],
+[658,"ゲッコウガ",1.5,40.0,1.75],[659,"ホルビー",0.4,5.0,1.75,[718]],[660,"ホルード",1.0,42.4,1.75],[661,"ヤヤコマ",0.3,1.7,1.75,[720]],
+[662,"ヒノヤコマ",0.7,16.0,1.75,[721]],[663,"ファイアロー",1.2,24.5,2.0],[664,"コフキムシ",0.3,2.5,1.75,[723]],[665,"コフーライ",0.3,8.4,1.75,[724]],
+[666,"ビビヨン",1.2,17.0,1.75],[667,"シシコ",0.6,13.5,1.75,[726]],[668,"カエンジシ",1.5,81.5,1.55],[669,"フラベベ",0.1,0.1,1.75,[728]],
+[670,"フラエッテ",0.2,0.9,1.75,[729]],[671,"フラージェス",1.1,10.0,1.75],[672,"メェークル",0.9,31.0,1.75,[731]],[673,"ゴーゴート",1.7,91.0,1.55],
+[674,"ヤンチャム",0.6,8.0,1.75,[733]],[675,"ゴロンダ",2.1,136.0,1.55],[676,"トリミアン",1.2,28.0,1.55],[677,"ニャスパー",0.3,3.5,1.75,[736]],
+[678,"ニャオニクス",0.6,8.5,1.75],[679,"ヒトツキ",0.8,2.0,1.75,[738]],[680,"ニダンギル",0.8,4.5,1.75,[739]],[681,"ギルガルド",1.7,53.0,1.75],
+[682,"シュシュプ",0.2,0.5,1.75,[741]],[683,"フレフワン",0.8,15.5,1.75],[684,"ペロッパフ",0.4,3.5,1.75,[743]],[685,"ペロリーム",0.8,5.0,1.75],
+[686,"マーイーカ",0.4,3.5,2.0,[745]],[687,"カラマネロ",1.5,47.0,2.0],[688,"カメテテ",0.5,31.0,1.75,[747]],[689,"ガメノデス",1.3,96.0,1.55],
+[690,"クズモー",0.5,7.3,1.75,[749]],[691,"ドラミドロ",1.8,81.5,1.75],[692,"ウデッポウ",0.5,8.3,1.75,[751]],[693,"ブロスター",1.3,35.3,1.75],
+[694,"エリキテル",0.5,6.0,1.75,[753]],[695,"エレザード",1.0,21.0,1.75],[696,"チゴラス",0.8,26.0,2.0,[755]],[697,"ガチゴラス",2.5,270.0,2.0],
+[698,"アマルス",1.3,25.2,2.0,[757]],[699,"アマルルガ",2.7,225.0,2.0],[700,"ニンフィア",1.0,23.5,1.55],[701,"ルチャブル",0.8,21.5,1.75],
+[702,"デデンネ",0.2,2.2,1.75],[703,"メレシー",0.3,5.7,2.0],[704,"ヌメラ",0.3,2.8,1.75,[764]],[705,"ヌメイル（ヒスイのすがた）",0.7,68.5,2.0,[765],1.1429],
+[705,"ヌメイル",0.8,17.5,1.75,[766]],[706,"ヌメルゴン（ヒスイのすがた）",1.7,334.1,1.8235,[],1.1765],[706,"ヌメルゴン",2.0,150.5,1.55],[707,"クレッフィ",0.2,3.0,1.75],
+[708,"ボクレー",0.4,7.0,1.75,[769]],[709,"オーロット",1.5,71.0,2.0],[710,"バケッチャ（こだましゅ）",0.3,3.5,1.3333,[774],[1.0,1.3333,0]],[710,"バケッチャ（ちゅうだましゅ）",0.4,5.0,1.25,[775],[1.0,1.25,0]],
+[710,"バケッチャ（おおだましゅ）",0.5,7.5,1.2,[776],[1.0,1.2,0]],[710,"バケッチャ（ギガだましゅ）",0.8,15.0,1.0,[777],[0.75,1.0,1]],[711,"パンプジン（こだましゅ）",0.7,9.5,1.2857,[],[1.0,1.2857,0]],[711,"パンプジン（ちゅうだましゅ）",0.9,12.5,1.2222,[],[1.0,1.2222,0]],
+[711,"パンプジン（おおだましゅ）",1.1,14.0,1.2727,[],[1.0,1.2727,0]],[711,"パンプジン（ギガだましゅ）",1.7,39.0,1.0,[],[0.8235,1.0,1]],[712,"カチコール",1.0,99.5,1.55,[780]],[713,"クレベース（ヒスイのすがた）",1.4,262.4,2.2143,[],1.4286],
+[713,"クレベース",2.0,505.0,1.55],[714,"オンバット",0.5,8.0,1.75,[782]],[715,"オンバーン",1.5,85.0,1.55],[716,"ゼルネアス",3.0,215.0,1.55],
+[717,"イベルタル",5.8,203.0,1.55],[718,"ジガルデ（10％フォルム）",1.2,33.5,1.55],[718,"ジガルデ（50％フォルム）",5.0,305.0,1.55],[719,"ディアンシー",0.7,8.8,1.55],
+[720,"フーパ（いましめられしフーパ）",0.5,9.0,1.55],[720,"フーパ（ときはなたれしフーパ）",6.5,490.0,1.55],[721,"ボルケニオン",1.7,195.0,1.55],[722,"モクロー",0.3,1.5,1.55,[792]],
+[723,"フクスロー",0.7,16.0,1.55,[793]],[724,"ジュナイパー",1.6,36.6,1.55],[724,"ジュナイパー（ヒスイのすがた）",1.6,37.0,1.55],[725,"ニャビー",0.4,4.3,1.55,[796]],
+[726,"ニャヒート",0.7,25.0,1.55,[797]],[727,"ガオガエン",1.8,83.0,1.55],[728,"アシマリ",0.4,7.5,1.55,[799]],[729,"オシャマリ",0.6,17.5,1.55,[800]],
+[730,"アシレーヌ",1.8,44.0,1.55],[731,"ツツケラ",0.3,1.2,1.75,[802]],[732,"ケララッパ",0.6,14.8,1.75,[803]],[733,"ドデカバシ",1.1,26.0,1.75],
+[734,"ヤングース",0.4,6.0,1.75,[805]],[735,"デカグース",0.7,14.2,1.75],[736,"アゴジムシ",0.4,4.4,1.75,[807]],[737,"デンヂムシ",0.5,10.5,1.75,[808]],
+[738,"クワガノン",1.5,45.0,1.75],[739,"マケンカニ",0.6,7.0,1.75,[810]],[740,"ケケンカニ",1.7,180.0,1.55],[741,"オドリドリ",0.6,3.4,1.75],
+[742,"アブリー",0.1,0.2,1.75,[813]],[743,"アブリボン",0.2,0.5,1.75],[744,"イワンコ",0.5,9.2,1.75,[817,818]],[744,"イワンコ（たそがれのすがた）",0.5,9.2,1.75,[816]],
+[745,"ルガルガン（たそがれのすがた）",0.8,25.0,1.75],[745,"ルガルガン（まひるのすがた）",0.8,25.0,1.75],[745,"ルガルガン（まよなかのすがた）",1.1,25.0,1.75],[747,"ヒドイデ",0.4,8.0,1.75,[820]],
+[748,"ドヒドイデ",0.7,14.5,1.75],[749,"ドロバンコ",1.0,110.0,1.55,[822]],[750,"バンバドロ",2.5,920.0,1.55],[751,"シズクモ",0.3,4.0,1.75,[824]],
+[752,"オニシズクモ",1.8,82.0,1.75],[753,"カリキリ",0.3,1.5,2.0,[826]],[754,"ラランテス",0.9,18.5,2.0],[755,"ネマシュ",0.2,1.5,2.0,[828]],
+[756,"マシェード",1.0,11.5,2.0],[757,"ヤトウモリ",0.6,4.8,1.75,[830]],[758,"エンニュート",1.2,22.2,1.55],[759,"ヌイコグマ",0.5,6.8,1.75,[832]],
+[760,"キテルグマ",2.1,135.0,1.55],[761,"アマカジ",0.3,3.2,2.0,[834]],[762,"アママイコ",0.7,8.2,2.0,[835]],[763,"アマージョ",1.2,21.4,1.55],
+[764,"キュワワー",0.1,0.3,2.0],[765,"ヤレユータン",1.5,76.0,1.55],[766,"ナゲツケサル",2.0,82.8,1.55],[767,"コソクムシ",0.5,12.0,1.75,[840]],
+[768,"グソクムシャ",2.0,108.0,1.55],[769,"スナバァ",0.5,70.0,2.0,[842]],[770,"シロデスナ",1.3,250.0,2.0],[771,"ナマコブシ",0.3,1.2,1.75],
+[774,"メテノ",0.3,0.3,1.75],[775,"ネッコアラ",0.4,19.9,1.75],[776,"バクガメス",2.0,212.0,1.55],[777,"トゲデマル",0.3,3.3,1.75],
+[778,"ミミッキュ",0.2,0.7,1.75],[779,"ハギギシリ",0.9,19.0,2.0],[780,"ジジーロン",3.0,185.0,1.55],[781,"ダダリン",3.9,210.0,2.0],
+[782,"ジャラコ",0.6,29.7,1.75,[853]],[783,"ジャランゴ",1.2,47.0,1.75,[854]],[784,"ジャラランガ",1.6,78.2,1.75],[785,"カプ・コケコ",1.8,20.5,1.55],
+[786,"カプ・テテフ",1.2,18.6,1.55],[787,"カプ・ブルル",1.9,45.5,1.55],[788,"カプ・レヒレ",1.3,21.2,1.55],[789,"コスモッグ",0.2,0.1,1.55,[860]],
+[790,"コスモウム",0.1,999.9,1.55,[861,862]],[791,"ソルガレオ",3.4,230.0,1.55],[792,"ルナアーラ",4.0,120.0,1.55],[793,"ウツロイド",1.2,55.5,1.55],
+[794,"マッシブーン",2.4,333.6,1.55],[795,"フェローチェ",1.8,25.0,1.55],[796,"デンジュモク",3.8,100.0,1.55],[797,"テッカグヤ",9.2,999.9,1.55],
+[798,"カミツルギ",0.3,0.1,1.55],[799,"アクジキング",5.5,888.0,1.55],[800,"ネクロズマ",2.4,230.0,1.55],[800,"ネクロズマ（たそがれのたてがみ）",3.8,460.0,1.55],
+[800,"ネクロズマ（あかつきのつばさ）",4.2,350.0,1.55],[802,"マーシャドー",0.7,22.2,1.55],[803,"ベベノム",0.6,1.8,1.55,[875]],[804,"アーゴヨン",3.6,150.0,1.55],
+[805,"ツンデツンデ",5.5,820.0,1.55],[806,"ズガドーン",1.8,13.0,1.55],[807,"ゼラオラ",1.5,44.5,1.55],[808,"メルタン",0.2,8.0,1.75,[880]],
+[809,"メルメタル",2.5,800.0,1.55],[810,"サルノリ",0.3,5.0,1.55,[882]],[811,"バチンキー",0.7,14.0,1.55,[883]],[812,"ゴリランダー",2.1,90.0,1.55],
+[813,"ヒバニー",0.3,4.5,1.75,[885]],[814,"ラビフット",0.6,9.0,1.75,[886]],[815,"エースバーン",1.4,33.0,1.75],[816,"メッソン",0.3,4.0,1.55,[888]],
+[817,"ジメレオン",0.7,11.5,1.55,[889]],[818,"インテレオン",1.9,45.2,1.55],[819,"ホシガリス",0.3,2.5,1.75,[891]],[820,"ヨクバリス",0.6,6.0,1.75],
+[821,"ココガラ",0.2,1.8,1.75,[893]],[822,"アオガラス",0.8,16.0,1.75,[894]],[823,"アーマーガア",2.2,75.0,1.55],[824,"サッチムシ",0.4,8.0,1.75,[896]],
+[825,"レドームシ",0.4,19.5,1.75,[897]],[826,"イオルブ",0.4,40.8,2.0],[827,"クスネ",0.6,8.9,1.75,[899]],[828,"フォクスライ",1.2,19.9,1.75],
+[829,"ヒメンカ",0.4,2.2,2.0,[901]],[830,"ワタシラガ",0.5,2.5,2.0],[831,"ウールー",0.6,6.0,1.75,[903]],[832,"バイウールー",1.3,43.0,1.55],
+[835,"ワンパチ",0.3,13.5,1.75,[905]],[836,"パルスワン",1.0,34.0,1.75],[837,"タンドン",0.3,12.0,1.75,[907]],[838,"トロッゴン",1.1,78.0,1.75,[908]],
+[839,"セキタンザン",2.8,310.5,1.55],[840,"カジッチュ",0.2,0.5,1.75,[910,911,1037]],[841,"アップリュー",0.3,1.0,1.75],[842,"タルップル",0.4,13.0,1.75],
+[843,"スナヘビ",2.2,7.6,1.55,[913]],[844,"サダイジャ",3.8,65.5,1.55],[845,"ウッウ",0.8,18.0,1.75],[846,"サシカマス",0.5,1.0,2.0,[916]],
+[847,"カマスジョー",1.3,30.0,2.0],[848,"エレズン",0.4,11.0,1.75,[918]],[849,"ストリンダー",1.6,40.0,1.55],[850,"ヤクデ",0.7,1.0,1.75,[920]],
+[851,"マルヤクデ",3.0,120.0,1.55],[852,"タタッコ",0.6,4.0,1.75,[922]],[853,"オトスパス",1.6,39.0,1.55],[854,"ヤバチャ",0.1,0.2,1.75,[924]],
+[855,"ポットデス",0.2,0.4,1.75],[856,"ミブリム",0.4,3.4,1.75,[926]],[857,"テブリム",0.6,4.8,1.75,[927]],[858,"ブリムオン",2.1,5.1,1.55],
+[859,"ベロバー",0.4,5.5,1.75,[929]],[860,"ギモー",0.8,12.5,1.75,[930]],[861,"オーロンゲ",1.5,61.0,1.55],[862,"タチフサグマ",1.6,46.0,1.55],
+[863,"ニャイキング",0.8,28.0,1.75],[864,"サニゴーン",1.0,0.4,1.75],[865,"ネギガナイト",0.8,117.0,1.75],[866,"バリコオル",1.5,58.2,1.55],
+[867,"デスバーン",1.6,66.6,1.55],[870,"タイレーツ",3.0,62.0,1.55],[872,"ユキハミ",0.3,3.8,1.75,[939]],[873,"モスノウ",1.3,42.0,1.75],
+[874,"イシヘンジン",2.5,520.0,2.0],[876,"イエッサン",0.9,28.0,1.75],[877,"モルペコ",0.3,3.0,1.75],[884,"ジュラルドン",1.8,40.0,1.75],
+[885,"ドラメシヤ",0.5,2.0,1.75,[945]],[886,"ドロンチ",1.4,11.0,1.75,[946]],[887,"ドラパルト",3.0,50.0,1.75],[888,"ザシアン",2.8,110.0,1.55],
+[889,"ザマゼンタ",2.9,210.0,1.55],[890,"ムゲンダイナ",20.0,950.0,1.55],[891,"ダクマ",0.6,12.0,1.55,[951]],[892,"ウーラオス",1.9,105.0,1.55],
+[893,"ザルード",1.8,70.0,1.55],[894,"レジエレキ",1.2,145.0,1.55],[895,"レジドラゴ",2.1,200.0,1.55],[899,"アヤシシ",1.8,95.1,1.55],
+[900,"バサギリ",1.8,89.0,1.55],[901,"ガチグマ",2.4,290.0,1.55],[903,"オオニューラ",1.3,43.0,1.55],[904,"ハリーマン",2.5,60.5,1.75],
+[905,"ラブトロス",1.6,48.0,1.55],[906,"ニャオハ",0.4,4.1,1.55,[962]],[907,"ニャローテ",0.9,12.2,1.55,[963]],[908,"マスカーニャ",1.5,31.2,1.55],
+[909,"ホゲータ",0.4,9.8,1.55,[965]],[910,"アチゲータ",1.0,30.7,1.55,[966]],[911,"ラウドボーン",1.6,326.5,1.55],[912,"クワッス",0.5,6.1,1.55,[968]],
+[913,"ウェルカモ",1.2,21.5,1.55,[969]],[914,"ウェーニバル",1.8,61.9,1.55],[915,"グルトン",0.5,10.2,1.55,[971]],[916,"パフュートン",1.0,120.0,1.55],
+[917,"タマンチュラ",0.3,4.0,1.75,[973]],[918,"ワナイダー",1.0,16.5,1.75],[919,"マメバッタ",0.2,1.0,1.75,[975]],[920,"エクスレッグ",1.0,17.5,1.75],
+[921,"パモ",0.3,2.5,1.55,[977]],[922,"パモット",0.4,6.5,1.55,[978]],[923,"パーモット",0.9,41.0,1.55],[924,"ワッカネズミ",0.3,1.8,1.55,[980,981]],
+[925,"イッカネズミ（3びきかぞく）",0.3,2.3,1.55],[925,"イッカネズミ（4ひきかぞく）",0.3,2.8,1.55],[926,"パピモッチ",0.3,10.9,1.55,[983]],[927,"バウッツェル",0.5,14.9,1.55],
+[928,"ミニーブ",0.3,6.5,1.75,[985]],[929,"オリーニョ",0.6,11.9,1.75,[986]],[930,"オリーヴァ",1.4,48.2,1.75],[931,"イキリンコ",0.6,2.4,1.55],
+[932,"コジオ",0.4,16.0,2.0,[989]],[933,"ジオヅム",0.6,105.0,2.0,[990]],[934,"キョジオーン",2.3,240.0,2.0],[935,"カルボウ",0.6,10.5,1.55,[992,993]],
+[936,"グレンアルマ",1.5,85.0,1.55],[937,"ソウブレイズ",1.6,62.0,1.55],[938,"ズピカ",0.3,0.4,1.55,[995]],[939,"ハラバリー",1.2,113.0,1.55],
+[940,"カイデン",0.4,3.6,1.75,[997]],[941,"タイカイデン",1.4,38.6,1.75],[942,"オラチフ",0.5,16.0,1.55,[999]],[943,"マフィティフ",1.1,61.0,1.55],
+[944,"シルシュルー",0.2,0.7,1.55,[1001]],[945,"タギングル",0.7,27.2,1.55],[946,"アノクサ",0.6,0.6,1.75,[1003]],[947,"アノホラグサ",1.2,6.0,1.75],
+[948,"ノノクラゲ",0.9,33.0,1.55,[1005]],[949,"リククラゲ",1.9,58.0,1.55],[950,"ガケガニ",1.3,79.0,2.0],[955,"ヒラヒナ",0.2,1.5,1.75,[1008]],
+[956,"クエスパトラ",1.9,90.0,1.75],[957,"カヌチャン",0.4,8.9,1.55,[1010]],[958,"ナカヌチャン",0.7,59.1,1.55,[1011]],[959,"デカヌチャン",0.7,112.8,1.55],
+[960,"ウミディグダ",1.2,1.8,1.55,[1013]],[961,"ウミトリオ",1.2,5.4,1.55],[962,"オトシドリ",1.5,42.9,1.75],[965,"ブロロン",1.0,35.0,1.75,[1016]],
+[966,"ブロロローム",1.8,120.0,1.75],[968,"ミミズズ",2.5,310.0,2.0],[969,"キラーメ",0.7,8.0,1.75,[1019]],[970,"キラフロル",1.5,45.0,1.75],
+[971,"ボチ",0.6,35.0,1.55,[1021]],[972,"ハカドッグ",2.0,15.0,1.55],[973,"カラミンゴ",1.6,37.0,1.75],[974,"アルクジラ",1.2,45.0,1.55,[1024]],
+[975,"ハルクジラ",4.5,700.0,1.55],[977,"ヘイラッシャ",12.0,220.0,1.75],[978,"シャリタツ",0.3,8.0,1.75],[979,"コノヨザル",1.2,56.0,1.55],
+[980,"ドオー",1.8,223.0,1.55],[982,"ノココッチ（ふたふしフォルム）",3.6,39.2,1.55],[982,"ノココッチ（みつふしフォルム）",4.5,47.4,1.55],[983,"ドドゲザン",2.0,120.0,1.55],
+[996,"セビエ",0.5,17.0,1.75,[1033]],[997,"セゴール",0.8,30.0,1.75,[1034]],[998,"セグレイブ",2.1,210.0,1.75],[999,"コレクレー",0.1,0.1,1.55,[1036]],
+[1000,"サーフゴー",1.2,30.0,1.55],[1011,"カミッチュ",0.4,4.4,1.55,[1040]],[1012,"チャデス",0.1,1.1,1.55,[1039]],[1013,"ヤバソチャ",0.2,2.2,1.55],
+[1019,"カミツオロチ",1.8,93.0,1.55]
+];
+
+
+function normalizeName(s){
+  s = String(s).replace(/[ぁ-ん]/g, function(c){
+    return String.fromCharCode(c.charCodeAt(0) + 0x60);
+  });
+  s = s.replace(/[ァィゥェォッャュョヮヵヶヴヰヱヲ]/g, function(c){
+    return {"ァ":"ア","ィ":"イ","ゥ":"ウ","ェ":"エ","ォ":"オ","ッ":"ツ","ャ":"ヤ","ュ":"ユ","ョ":"ヨ","ヮ":"ワ","ヵ":"カ","ヶ":"ケ","ヴ":"ブ","ヰ":"イ","ヱ":"エ","ヲ":"オ"}[c];
+  });
+  s = s.replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(c){
+    return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+  }).toUpperCase();
+  s = s.replace(/[ー・（）()\s]/g, "");
+  return s;
+}
+
+var SPECIES = SPECIES_DATA.map(function(r, i){
+  var extra = r[6];
+  var sp = {
+    index: i, dex: r[0], name: r[1], baseH: r[2], baseW: r[3], k: r[4],
+    evolves: r[5] || [], scale: 1, band: null
+  };
+  if (Array.isArray(extra)) sp.band = extra;
+  else if (typeof extra === "number") sp.scale = extra;
+  sp.kClass = sp.band ? sp.k : sp.k / sp.scale;
+  sp.xxlThreshold = sp.band ? null : 1.5 * sp.scale;
+  sp.minRatio = sp.band ? sp.band[0] : 0.49 * sp.scale;
+  sp.searchKey = normalizeName(sp.name);
+  sp.searchKeys = [sp.searchKey];
+  var paren = sp.name.match(/^(.+?)（(.+?)）$/);
+  if (paren){
+    /* 「ギガだましゅバケッチャ」「アローラのすがたニャース」の語順でも探せるように */
+    sp.searchKeys.push(normalizeName(paren[2] + paren[1]));
+    var region = paren[2].match(/^(アローラ|ガラル|ヒスイ|パルデア)のすがた/);
+    if (region){
+      /* 「アローラニャース」のような呼び方でも探せるように */
+      sp.searchKeys.push(normalizeName(region[1] + paren[1]));
+    }
+  }
+  return sp;
+});
+
+var MAX_SCORE = 1178; // 800 + 150 + 50 + 178
+
+function $(id){ return document.getElementById(id); }
+function fmt(n, digits){
+  return n.toLocaleString("ja-JP", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+/* 誤差範囲の表示。ゲーム画面と同じ小数第2位を基本に、
+   幅が狭いときは桁を増やして差が見えるようにする */
+function fmtRange(lo, hi){
+  var width = hi - lo;
+  var digits = width < 0.001 ? 4 : width < 0.01 ? 3 : 2;
+  if (lo >= 100 && width >= 0.1) digits = 1;
+  return fmt(lo, digits) + "〜" + fmt(hi, digits);
+}
+/* ポイントの「ありうる範囲」は外側に丸めて表示する
+   （下限は切り捨て、上限は切り上げ）。
+   ゲーム側では最終ポイントが整数に丸められるため、生の上限が
+   1104.7点なら実際の1105点もありうる。両端とも切り捨てると
+   ありうる点数が範囲の外に見えてしまう
+   （例：ズルッグで「1,097〜1,104点」と出たのに実際は1105点）。
+   浮動小数点の誤差でちょうど整数の端が1点広がらないよう、
+   ごく小さい値を足し引きしてから丸める。 */
+function rangeFloor(x){ return Math.floor(x + 1e-9); }
+function rangeCeil(x){ return Math.ceil(x - 1e-9); }
+function isXXLRatio(sp, heightRatio){
+  if (sp.band) return !!sp.band[2];
+  return heightRatio >= sp.xxlThreshold - 1e-9;
+}
+
+/* 高さ・重さの「倍率」からポイントを計算する（進化比較でも使う） */
+function scoreFromRatios(sp, heightRatio, weightRatio, ivSum){
+  var heightPts = 800 * heightRatio / sp.k;
+  var weightPts = 150 * weightRatio / (sp.kClass + 0.5);
+  var ivPts     = 50 * ivSum / 45;
+  var isXXL     = isXXLRatio(sp, heightRatio);
+  var bonus     = isXXL ? 178 : 0;
+  return {
+    heightPts: heightPts,
+    weightPts: weightPts,
+    ivPts: ivPts,
+    bonus: bonus,
+    isXXL: isXXL,
+    total: Math.floor(heightPts + weightPts + ivPts + bonus)
+  };
+}
+
+/* ============================================================
+   表示の四捨五入に対する統計補正
+   ------------------------------------------------------------
+   ゲーム画面の高さ・重さは小数第2位までしか表示されない。
+   表示値 h は「本当の高さが [h-0.005, h+0.005) のどれか」という
+   情報しか持たない。サイズ生成の仕組みを事前分布として、
+   表示と両立する本当の高さ・重さの期待値を数値積分で求める。
+   ・まずサイズクラスが決まる（XXS 1/250・XS 1/40・平均 471/500・
+     XL 1/40・XXL 1/250）。クラス内では高さ倍率が一様。
+     ただし XXL は95%が範囲の下側80%、XXS は95%が上側80%に集中。
+   ・重さ倍率 Wn = wv + v - 1（XXL）/ wv + v^2 - 1（それ以外）。
+     v は本来のサイズ倍率、wv は平均1・標準偏差1/8の正規分布を
+     [0.5, 1.5] でクランプしたもの。
+   ・バケッチャ／パンプジンはサイズ種の高さ範囲内で一様とする。
+   ============================================================ */
+var CLASS_P = { xxs: 1/250, xs: 1/40, avg: 471/500, xl: 1/40, xxl: 1/250 };
+
+function normPdf(x){ return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI); }
+function normCdf(x){
+  var t = 1 / (1 + 0.2316419 * Math.abs(x));
+  var p = normPdf(x) * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return x >= 0 ? 1 - p : p;
+}
+
+/* 高さ倍率 hv の事前密度 */
+function hvPriorDensity(hv, sp){
+  if (sp.band){
+    return (hv >= sp.band[0] && hv <= sp.band[1]) ? 1 / (sp.band[1] - sp.band[0]) : 0;
+  }
+  var v = hv / sp.scale;
+  var k = sp.kClass;
+  var d;
+  if (v < 0.49 || v > k) return 0;
+  if (v < 0.5){ /* XXS: 95%が上側80%、5%が下側20% */
+    var dSmall = 0.5 - 0.49;
+    var splitS = 0.49 + 0.2 * dSmall;
+    d = CLASS_P.xxs * (v < splitS ? 0.05 / (0.2 * dSmall) : 0.95 / (0.8 * dSmall));
+  }
+  else if (v < 0.75) d = CLASS_P.xs / 0.25;
+  else if (v < 1.25) d = CLASS_P.avg / 0.5;
+  else if (v < 1.5)  d = CLASS_P.xl / 0.25;
+  else { /* XXL: 95%が下側80%、5%が上側20% */
+    var dLarge = k - 1.5;
+    var splitL = 1.5 + 0.8 * dLarge;
+    d = CLASS_P.xxl * (v < splitL ? 0.95 / (0.8 * dLarge) : 0.05 / (0.2 * dLarge));
+  }
+  return d / sp.scale;
+}
+
+/* 重さ倍率の中心（高さから決まる部分） */
+function weightCenter(hv, sp){
+  if (sp.band) return 1;
+  var v = hv / sp.scale;
+  return v >= 1.5 ? v : v * v;
+}
+
+/* hv を与えたとき、表示重さの区間 [wnLo, wnHi) が出る確率と、その条件での Wn の期待値 */
+function weightStats(hv, wnLo, wnHi, sp){
+  var f = weightCenter(hv, sp);
+  var a = Math.max(wnLo - f + 1, 0.5);
+  var b = Math.min(wnHi - f + 1, 1.5);
+  if (b <= a) return { lik: 0, eWn: (wnLo + wnHi) / 2 };
+  var alpha = (a - 1) / 0.125, beta = (b - 1) / 0.125;
+  var mass = normCdf(beta) - normCdf(alpha);
+  if (mass <= 0) return { lik: 0, eWn: (wnLo + wnHi) / 2 };
+  var eWv = 1 + 0.125 * (normPdf(alpha) - normPdf(beta)) / mass;
+  return { lik: mass, eWn: eWv + f - 1 };
+}
+
+/* 入力文字列の小数桁数から四捨五入の半幅を求める（"0.34" → 0.005）。
+   ゲーム画面の表示は常に小数第2位までなので、末尾の0を省略した
+   入力（"2"・"2.0"・重さの"30"など）も小数第2位まで打ったもの
+   として扱う。そうしないと "2" が「1m単位で四捨五入された値」
+   （±0.5m）と誤判定され、補正も誤差範囲も大きくずれてしまう。
+   小数第3位以上（進化予測の値など）はその桁数のまま扱う。 */
+function roundingHalf(inputValue){
+  var s = String(inputValue).trim();
+  var dot = s.indexOf(".");
+  var decimals = dot < 0 ? 0 : Math.min(6, s.length - dot - 1);
+  decimals = Math.max(2, decimals);
+  return 0.5 * Math.pow(10, -decimals);
+}
+
+/* 表示値から本当の高さ・重さ倍率（期待値）とXXL確率を推定する */
+function estimateTrueRatios(sp, height, heightHalf, weight, weightHalf){
+  var hvLo = (height - heightHalf) / sp.baseH, hvHi = (height + heightHalf) / sp.baseH;
+  var wnLo = (weight - weightHalf) / sp.baseW, wnHi = (weight + weightHalf) / sp.baseW;
+  var naiveHv = height / sp.baseH, naiveWn = weight / sp.baseW;
+  var a = Math.max(hvLo, sp.minRatio), b = Math.min(hvHi, sp.k);
+  var fallback = {
+    eHv: naiveHv, eWn: naiveWn, pXXL: isXXLRatio(sp, naiveHv) ? 1 : 0,
+    corrected: false, a: hvLo, b: hvHi, wnLo: wnLo, wnHi: wnHi
+  };
+  if (!(b > a)) return fallback; /* 上限超えなど、ありえない高さは補正なし */
+
+  /* 事前密度が跳ぶ点で区間を割ってから中点法で積分する */
+  var pts = [a, b];
+  if (!sp.band){
+    [0.5, 0.75, 1.25, 1.5, 1.5 + 0.8 * (sp.kClass - 1.5), 0.49 + 0.2 * 0.01]
+      .forEach(function(x){
+        x = x * sp.scale;
+        if (x > a && x < b) pts.push(x);
+      });
+  }
+  pts.sort(function(x, y){ return x - y; });
+
+  function integrate(useWeight){
+    var mass = 0, hvMoment = 0, wnMoment = 0, xxlMass = 0;
+    for (var s = 0; s < pts.length - 1; s++){
+      var x0 = pts[s], step = (pts[s + 1] - x0) / 80;
+      for (var i = 0; i < 80; i++){
+        var hv = x0 + (i + 0.5) * step;
+        var ws = weightStats(hv, wnLo, wnHi, sp);
+        var dens = hvPriorDensity(hv, sp) * (useWeight ? ws.lik : 1);
+        if (dens <= 0) continue;
+        mass += dens * step;
+        hvMoment += dens * hv * step;
+        wnMoment += dens * (useWeight ? ws.eWn : naiveWn) * step;
+        if (isXXLRatio(sp, hv)) xxlMass += dens * step;
+      }
+    }
+    return { mass: mass, hvMoment: hvMoment, wnMoment: wnMoment, xxlMass: xxlMass };
+  }
+
+  var r = integrate(true);
+  if (!(r.mass > 1e-15)) r = integrate(false); /* 重さが高さと両立しない場合は重さを無視 */
+  if (!(r.mass > 0)) return fallback;
+  return {
+    eHv: r.hvMoment / r.mass,
+    eWn: r.wnMoment / r.mass,
+    pXXL: r.xxlMass / r.mass,
+    corrected: true, a: a, b: b, wnLo: wnLo, wnHi: wnHi
+  };
+}
+
+/* 四捨五入の幅の中で取りうるポイントの最小〜最大 */
+function scoreRange(sp, est, ivSum){
+  var ivPts = 50 * ivSum / 45;
+  function scan(clampWeight){
+    var mn = Infinity, mx = -Infinity, ok = false;
+    for (var i = 0; i <= 800; i++){
+      var hv = est.a + (est.b - est.a) * i / 800;
+      var f = weightCenter(hv, sp);
+      var wnMin = est.wnLo, wnMax = est.wnHi;
+      if (clampWeight){
+        wnMin = Math.max(wnMin, f - 0.5);
+        wnMax = Math.min(wnMax, f + 0.5);
+      }
+      if (wnMax < wnMin) continue;
+      ok = true;
+      var base = 800 * hv / sp.k + ivPts + (isXXLRatio(sp, hv) ? 178 : 0);
+      mn = Math.min(mn, base + 150 * wnMin / (sp.kClass + 0.5));
+      mx = Math.max(mx, base + 150 * wnMax / (sp.kClass + 0.5));
+    }
+    return ok ? { min: rangeFloor(mn), max: rangeCeil(mx) } : null;
+  }
+  return scan(true) || scan(false);
+}
+
+/* ============================================================
+   名前検索（ひらがな・カタカナ両対応、部分一致）
+   ============================================================ */
+var searchInput = $("speciesSearch");
+var candBox = $("candidates");
+var selectedSpecies = null;
+/* 「進化させてみる」で入れた予測値と、その誤差範囲。
+   入力欄の値が予測の中央値と一致している間だけ有効で、
+   手で書き換えたり選び直したりすると解除される。 */
+var evolvedPrediction = null;
+var candList = [];
+var activeCand = -1;
+
+function hideCandidates(){
+  candBox.className = "candidates";
+  candBox.innerHTML = "";
+  candList = [];
+  activeCand = -1;
+  searchInput.setAttribute("aria-expanded", "false");
+}
+
+/* 入力の自動送り：名前の選択 → 重さ → 高さ → 個体値（こうげき）
+   ・候補をタップしたら重さ欄へフォーカスする
+   ・選択済みの名前欄で改行／「次へ」を押しても重さ欄へ進む
+   ・重さ／高さは Enter（「次へ」）で次へ進む
+   ・小数第2位まで打ち終わったら（ゲーム表示と同じ形）自動で次へ進む。
+     ただし、すでに入っている値を直している最中は勝手に送らない。
+     「送ってよい」かどうかはフォーカスした時点で決める：
+       空欄・未完成の欄に入ったとき／前の項目から自動で送られてきたときだけ有効。
+       入力済みの欄をタップして直すときは無効（Enterでは進める）。 */
+var autoAdvanceArmed = { weight: false, height: false };
+
+function isCompleteValue(v){
+  return /^(?:\d+\.\d{2,}|\.\d{2,})$/.test(String(v).trim());
+}
+function isJustCompletedValue(v){
+  return /^(?:\d+\.\d{2}|\.\d{2})$/.test(String(v).trim());
+}
+function focusNextField(id){
+  var el = $(id);
+  el.focus();
+  /* 入力済みでもそのまま打ち直せるよう全選択する。
+     focusイベント側の判定を上書きし、この流れでは自動送りを有効にする */
+  if (el.select) { try { el.select(); } catch (e) {} }
+  autoAdvanceArmed[id] = true;
+}
+function focusIVSection(){
+  var seg = document.querySelector('.ivsegment[data-idx="0"]');
+  if (seg) seg.focus();
+}
+
+function selectSpecies(sp){
+  selectedSpecies = sp;
+  evolvedPrediction = null;
+  searchInput.value = sp ? sp.name : "";
+  hideCandidates();
+  update();
+}
+
+function renderCandidates(){
+  candBox.innerHTML = "";
+  if (!candList.length){
+    var empty = document.createElement("div");
+    empty.className = "cand-empty";
+    empty.textContent = "候補がありません。未実装のポケモンは含まれていません。";
+    candBox.appendChild(empty);
+  } else {
+    candList.slice(0, 60).forEach(function(sp, i){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      /* Tab／キーボードの「次へ」移動で候補ボタンに止まらず、
+         名前 → 重さ → 高さ の順に進めるようにする */
+      btn.tabIndex = -1;
+      btn.className = "cand" + (i === activeCand ? " active" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", i === activeCand ? "true" : "false");
+      var dex = document.createElement("span");
+      dex.className = "cand-dex";
+      dex.textContent = "No." + sp.dex;
+      var name = document.createElement("span");
+      name.className = "cand-name";
+      name.textContent = sp.name;
+      var meta = document.createElement("span");
+      meta.className = "cand-meta";
+      meta.textContent = fmt(sp.baseH, 2) + "m・" + fmt(sp.baseW, 1) + "kg";
+      btn.appendChild(dex);
+      btn.appendChild(name);
+      btn.appendChild(meta);
+      /* pointerdownで選ぶと、タップが終わった時点でフォーカスが
+         名前欄に戻ってしまい重さ欄へ送れない。click（タップ完了）で
+         選んで、そのまま重さ欄へフォーカスする */
+      btn.addEventListener("click", function(e){
+        e.preventDefault();
+        selectSpecies(sp);
+        focusNextField("weight");
+      });
+      candBox.appendChild(btn);
+    });
+    if (candList.length > 60){
+      var more = document.createElement("div");
+      more.className = "cand-empty";
+      more.textContent = "ほか " + (candList.length - 60) + " 件あります。もう1文字打つと絞り込めます。";
+      candBox.appendChild(more);
+    }
+  }
+  candBox.className = "candidates show";
+  searchInput.setAttribute("aria-expanded", "true");
+}
+
+function refreshCandidates(){
+  var q = normalizeName(searchInput.value);
+  if (!q){
+    hideCandidates();
+    return;
+  }
+  candList = SPECIES.filter(function(sp){
+    return sp.searchKeys.some(function(k){ return k.indexOf(q) >= 0; });
+  });
+  candList.sort(function(a, b){
+    var as = a.searchKeys.some(function(k){ return k.indexOf(q) === 0; }) ? 0 : 1;
+    var bs = b.searchKeys.some(function(k){ return k.indexOf(q) === 0; }) ? 0 : 1;
+    if (as !== bs) return as - bs;
+    if (a.dex !== b.dex) return a.dex - b.dex;
+    return a.name.length - b.name.length;
+  });
+  /* 名前が完全一致しても自動では選択しない。
+     「ニャース」と打っただけでは通常／アローラ／ガラルの
+     どれか決まらないため、候補を出したままにし、
+     ユーザーが候補をタップしたときだけ選択する。 */
+  activeCand = -1;
+  renderCandidates();
+}
+
+searchInput.addEventListener("input", function(){
+  /* 選択後に文字を編集したら選択を解除し、選び直してもらう */
+  if (selectedSpecies && searchInput.value !== selectedSpecies.name){
+    selectedSpecies = null;
+    evolvedPrediction = null;
+  }
+  refreshCandidates();
+  update();
+});
+searchInput.addEventListener("focus", function(){
+  if (!selectedSpecies && normalizeName(searchInput.value)) refreshCandidates();
+});
+searchInput.addEventListener("keydown", function(e){
+  /* かな変換の確定Enterでは進めない */
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === "Enter"){
+    e.preventDefault();
+    if (selectedSpecies && searchInput.value === selectedSpecies.name){
+      /* 選択済みの状態で改行／「次へ」を押したら重さ欄へ進む */
+      hideCandidates();
+      focusNextField("weight");
+    } else if (candList.length && activeCand >= 0){
+      selectSpecies(candList[activeCand]);
+      focusNextField("weight");
+    }
+    /* 未選択で矢印キーでも選んでいないときは、
+       先頭を勝手に選ばず候補を出したままにする */
+    return;
+  }
+  if (!candList.length) return;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+    e.preventDefault();
+    var n = Math.min(candList.length, 60);
+    activeCand = e.key === "ArrowDown"
+      ? (activeCand + 1) % n
+      : (activeCand - 1 + n) % n;
+    renderCandidates();
+    var el = candBox.children[activeCand];
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Escape"){
+    hideCandidates();
+  }
+});
+document.addEventListener("pointerdown", function(e){
+  if (!candBox.contains(e.target) && e.target !== searchInput) hideCandidates();
+});
+
+/* 個体値バー：鑑定画面のように横棒3本を縦に並べ
+   （上から こうげき／ぼうぎょ／HP）、
+   各バーをタップ／ドラッグして 0〜15 を入力する */
+var ivs = [0, 0, 0];
+var ivSegs = Array.prototype.slice.call(document.querySelectorAll(".ivsegment"));
+
+function renderIVs(){
+  ivSegs.forEach(function(seg, i){
+    seg.querySelector(".iv-fill").style.width = (ivs[i] / 15 * 100) + "%";
+    seg.classList.toggle("max", ivs[i] === 15);
+    seg.setAttribute("aria-valuenow", ivs[i]);
+    var val = $("ivVal" + i);
+    val.textContent = ivs[i];
+    val.classList.toggle("max", ivs[i] === 15);
+  });
+}
+
+function setIVFromPointer(seg, e){
+  var rect = seg.getBoundingClientRect();
+  var frac = (e.clientX - rect.left) / rect.width;
+  var v = Math.max(0, Math.min(15, Math.floor(frac * 16)));
+  var idx = parseInt(seg.getAttribute("data-idx"), 10);
+  if (ivs[idx] !== v){
+    ivs[idx] = v;
+    renderIVs();
+    update();
+  }
+}
+
+ivSegs.forEach(function(seg){
+  var dragging = false;
+  seg.addEventListener("pointerdown", function(e){
+    dragging = true;
+    if (seg.setPointerCapture) seg.setPointerCapture(e.pointerId);
+    setIVFromPointer(seg, e);
+    e.preventDefault();
+  });
+  seg.addEventListener("pointermove", function(e){
+    if (dragging) setIVFromPointer(seg, e);
+  });
+  seg.addEventListener("pointerup", function(){ dragging = false; });
+  seg.addEventListener("pointercancel", function(){ dragging = false; });
+  seg.addEventListener("keydown", function(e){
+    var idx = parseInt(seg.getAttribute("data-idx"), 10);
+    var v = ivs[idx];
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") v++;
+    else if (e.key === "ArrowLeft" || e.key === "ArrowDown") v--;
+    else if (e.key === "Home") v = 0;
+    else if (e.key === "End") v = 15;
+    else return;
+    e.preventDefault();
+    v = Math.max(0, Math.min(15, v));
+    if (v !== ivs[idx]){
+      ivs[idx] = v;
+      renderIVs();
+      update();
+    }
+  });
+});
+
+/* 重さ → 高さ → 個体値 の自動送り */
+function advanceFrom(id){
+  autoAdvanceArmed[id] = false;
+  if (id === "weight") focusNextField("height");
+  else focusIVSection();
+}
+["weight", "height"].forEach(function(id){
+  var el = $(id);
+  el.addEventListener("focus", function(){
+    /* 手でタップして入った場合は、空欄・未完成のときだけ自動送りを有効にする。
+       入力済みの値を直すときは、打ち直しの途中で次へ飛ばされない。
+       前の項目から自動で送られてきた場合は focusNextField が後から有効化する */
+    autoAdvanceArmed[id] = !isCompleteValue(el.value);
+  });
+  el.addEventListener("input", function(e){
+    update();
+    if (!autoAdvanceArmed[id]) return;
+    /* 消して小数第2位の形になっただけでは送らない */
+    if (e.inputType && e.inputType.indexOf("delete") === 0) return;
+    if (isJustCompletedValue(el.value)) advanceFrom(id);
+  });
+  el.addEventListener("keydown", function(e){
+    if (e.key === "Enter"){
+      e.preventDefault();
+      advanceFrom(id);
+    }
+  });
+});
+
+$("resetBtn").addEventListener("click", function(){
+  selectedSpecies = null;
+  evolvedPrediction = null;
+  searchInput.value = "";
+  $("height").value = "";
+  $("weight").value = "";
+  ivs = [0, 0, 0];
+  renderIVs();
+  hideCandidates();
+  update();
+});
+
+function setBar(id, pts, max){
+  var pct = Math.max(0, Math.min(100, pts / max * 100));
+  $(id).style.width = pct + "%";
+}
+
+function clearResult(message){
+  $("score").textContent = "—";
+  $("xxlBadge").className = "xxl-badge";
+  $("gaugeFill").style.width = "0%";
+  $("gaugeNote").textContent = message;
+  $("scoreSub").textContent = "";
+  ["heightPts","weightPts","ivPts","bonusPts"].forEach(function(id){ $(id).textContent = "—"; });
+  ["heightBar","weightBar","ivBar","bonusBar"].forEach(function(id){ $(id).style.width = "0%"; });
+  ["heightDetail","weightDetail","ivDetail","bonusDetail"].forEach(function(id){ $(id).textContent = ""; });
+  $("evoArea").innerHTML = '<p class="evo-empty">名前・重さ・高さがそろうと、進化後のポイントと比較できます。</p>';
+}
+
+/* 選んだ種族から進化して到達できる全段階のうち、XXL上限倍率kが
+   選んだ種族より下がる進化先を集める。kが下がる進化ではポイントが
+   上がりうる（上限ぴったりの個体など、上がらない場合もある）ので、
+   名前を選んだ時点でチップの直下に案内を出す。分岐進化では
+   kが下がる枝だけを挙げ、中間の段階で下がらなくても最終段階で
+   下がる場合はその最終段階を挙げる。 */
+function evolutionUpTargets(sp){
+  var targets = [];
+  var seen = {};
+  function walk(from){
+    from.evolves.forEach(function(i){
+      if (seen[i]) return;
+      seen[i] = true;
+      var target = SPECIES[i];
+      if (!target) return;
+      if (target.k < sp.k - 1e-9) targets.push(target);
+      walk(target);
+    });
+  }
+  walk(sp);
+  return targets;
+}
+
+function renderEvoUpHint(sp){
+  var el = $("evoUpHint");
+  var html = "";
+  if (sp){
+    var targets = evolutionUpTargets(sp);
+    if (targets.length){
+      /* 上限倍率ごとにまとめて「カミッチュ・カミツオロチ：1.75倍 → 1.55倍」
+         のように1行で出す。イーブイのように進化先が多く全て下がる場合は
+         名前を並べず「進化先すべて（8種）」とまとめる */
+      var groups = [];
+      targets.forEach(function(target){
+        var group = null;
+        groups.forEach(function(g){ if (g.k === target.k) group = g; });
+        if (!group){ group = { k: target.k, names: [] }; groups.push(group); }
+        group.names.push(target.name);
+      });
+      var reachableCount = 0;
+      var seen = {};
+      (function count(from){
+        from.evolves.forEach(function(i){
+          if (seen[i] || !SPECIES[i]) return;
+          seen[i] = true;
+          reachableCount++;
+          count(SPECIES[i]);
+        });
+      })(sp);
+      var details = groups.map(function(group){
+        var names = (group.names.length > 3 && groups.length === 1 && targets.length === reachableCount)
+          ? "進化先すべて（" + group.names.length + "種）"
+          : group.names.join("・");
+        /* バケッチャ／パンプジンはXXL判定ではなくサイズ種の高さ範囲なので言い方を変える */
+        return "<b>" + names + "</b>：" + (sp.band ? "高さの上限 " : "XXL上限 ") +
+          fmt(sp.k, 2) + "倍 → " + fmt(group.k, 2) + "倍";
+      });
+      html = '<span class="evo-up-title"><span class="up-mark" aria-hidden="true">▲</span> ' +
+        "進化でポイントUPの可能性あり</span>" +
+        '<span class="evo-up-detail">' + details.join("<br>") + "</span>";
+    }
+  }
+  /* 入力のたびに update() が走るので、内容が変わったときだけ書き換える */
+  if (el.innerHTML !== html) el.innerHTML = html;
+  el.className = html ? "evo-up show" : "evo-up";
+}
+
+function update(){
+  var sp = selectedSpecies;
+  var height = parseFloat($("height").value);
+  var weight = parseFloat($("weight").value);
+  var ivSum = ivs[0] + ivs[1] + ivs[2];
+
+  $("ivSum").textContent = "合計 " + ivSum + " / 45";
+
+  if (!sp){
+    renderEvoUpHint(null);
+    var typing = !!normalizeName(searchInput.value);
+    $("speciesMeta").innerHTML = typing
+      ? '<span class="chip">まだ選ばれていません。候補をタップして選んでください</span>'
+      : '<span class="chip">実装済み <b>960種</b>・フォルム違い含め <b>1041件</b> から検索</span>';
+    $("heightRatio").textContent = "";
+    $("weightRatio").textContent = "";
+    $("error").textContent = "";
+    $("error").className = "error";
+    clearResult(typing
+      ? "候補からポケモンを選んでください"
+      : "ポケモンの名前を検索して選んでください");
+    return;
+  }
+
+  /* 種族情報チップ */
+  var meta =
+    '<span class="chip">No.' + sp.dex + ' <b>' + sp.name + '</b></span>' +
+    '<span class="chip">図鑑の重さ <b>' + fmt(sp.baseW, 1) + 'kg</b></span>' +
+    '<span class="chip">図鑑の高さ <b>' + fmt(sp.baseH, 2) + 'm</b></span>';
+  if (sp.band){
+    meta += '<span class="chip">高さの範囲 <b>' + fmt(sp.band[0] * sp.baseH, 2) + '〜' +
+      fmt(sp.band[1] * sp.baseH, 2) + 'm</b>' +
+      (sp.band[2] ? '・XXLボーナスあり' : '・XXLボーナスなし') + '</span>';
+  } else {
+    meta += '<span class="chip">XXL上限 <b>' + fmt(sp.k, 2) + '倍</b>（' + fmt(sp.baseH * sp.k, 2) + 'm）</span>';
+  }
+  $("speciesMeta").innerHTML = meta;
+  /* 重さ・高さの入力前でも、選んだ時点で進化UPの可能性が分かるように */
+  renderEvoUpHint(sp);
+
+  var error = "";
+  if ($("height").value !== "" && !(height > 0)) error = "高さを0より大きい数値で入力してください。";
+  else if ($("weight").value !== "" && !(weight > 0)) error = "重さを0より大きい数値で入力してください。";
+  $("error").textContent = error;
+  $("error").className = error ? "error show" : "error";
+
+  /* 倍率表示は、入力がある分だけ先に出す */
+  if (height > 0){
+    var hv0 = height / sp.baseH;
+    var xxl0 = sp.band
+      ? (sp.band[2] ? ' <span class="xxl">XXL！</span>' : "（XXLボーナスなし）")
+      : (hv0 >= sp.xxlThreshold ? ' <span class="xxl">XXL！</span>' : "（XXLは" + fmt(sp.xxlThreshold, 2) + "倍〜）");
+    $("heightRatio").innerHTML = "図鑑の <b>" + fmt(hv0, 2) + "倍</b>" + xxl0;
+  } else {
+    $("heightRatio").textContent = "";
+  }
+  $("weightRatio").innerHTML = weight > 0
+    ? "図鑑の <b>" + fmt(weight / sp.baseW, 2) + "倍</b>" : "";
+
+  if (error || !(height > 0) || !(weight > 0)){
+    clearResult(error ? "" : "重さと高さを入力してください");
+    return;
+  }
+
+  /* 表示値そのままの計算（補正前）と、四捨五入を補正した推定 */
+  var naiveHv = height / sp.baseH;
+  var naiveWn = weight / sp.baseW;
+  var naive = scoreFromRatios(sp, naiveHv, naiveWn, ivSum);
+  var est = estimateTrueRatios(sp, height, roundingHalf($("height").value),
+                               weight, roundingHalf($("weight").value));
+  var range = scoreRange(sp, est, ivSum);
+
+  /* 「進化させてみる」の直後は、入力欄の小数第3位の値を
+     実測値として扱わず、進化前の表示の四捨五入から換算した
+     誤差範囲を引き継ぐ。中央値は進化比較で出した推定値のまま。 */
+  var pred = null;
+  if (evolvedPrediction){
+    if (evolvedPrediction.index === sp.index &&
+        $("height").value === evolvedPrediction.heightStr &&
+        $("weight").value === evolvedPrediction.weightStr){
+      pred = evolvedPrediction;
+      est = {
+        eHv: pred.heightRatio, eWn: pred.weightRatio, pXXL: pred.pXXL,
+        corrected: false,
+        a: pred.hMin / sp.baseH, b: pred.hMax / sp.baseH,
+        wnLo: pred.wMin / sp.baseW, wnHi: pred.wMax / sp.baseW
+      };
+      var ivShift = 50 * (ivSum - pred.ivSum) / 45;
+      range = {
+        min: rangeFloor(pred.scoreRawMin + ivShift),
+        max: rangeCeil(pred.scoreRawMax + ivShift)
+      };
+    } else {
+      evolvedPrediction = null; /* 手で書き換えたら予測扱いをやめる */
+    }
+  }
+
+  var heightPts = 800 * est.eHv / sp.k;
+  var weightPts = 150 * est.eWn / (sp.kClass + 0.5);
+  var ivPts = 50 * ivSum / 45;
+  var bonusPts = 178 * est.pXXL;
+  var total = Math.floor(heightPts + weightPts + ivPts + bonusPts);
+
+  var xxlText;
+  if (sp.band){
+    xxlText = sp.band[2] ? ' <span class="xxl">XXL！</span>' : "（XXLボーナスなし）";
+  } else if (est.pXXL >= 0.995){
+    xxlText = ' <span class="xxl">XXL！</span>';
+  } else if (est.pXXL <= 0.005){
+    xxlText = "（XXLは" + fmt(sp.xxlThreshold, 2) + "倍〜）";
+  } else {
+    xxlText = ' <span class="xxl">XXLの可能性 約' + Math.round(est.pXXL * 100) + '%</span>';
+  }
+  $("heightRatio").innerHTML = "図鑑の <b>" + fmt(naiveHv, 2) + "倍</b>" + xxlText;
+  $("weightRatio").innerHTML = "図鑑の <b>" + fmt(naiveWn, 2) + "倍</b>";
+
+  $("score").textContent = "約" + total.toLocaleString("ja-JP");
+  var badge = $("xxlBadge");
+  if (est.pXXL >= 0.995){ badge.textContent = "XXL"; badge.className = "xxl-badge show"; }
+  else if (est.pXXL > 0.005){ badge.textContent = "XXL?"; badge.className = "xxl-badge show"; }
+  else badge.className = "xxl-badge";
+  $("gaugeFill").style.width = Math.min(100, total / MAX_SCORE * 100) + "%";
+  $("gaugeNote").textContent = "上限の目安 " + MAX_SCORE.toLocaleString("ja-JP") + "点 に対して " +
+    Math.round(total / MAX_SCORE * 100) + "%";
+  $("scoreSub").textContent = pred
+    ? "進化予測のありうる範囲 " + range.min.toLocaleString("ja-JP") + "〜" + range.max.toLocaleString("ja-JP") + "点"
+    : (est.corrected ? "表示値そのままだと約" + naive.total.toLocaleString("ja-JP") + "点 ／ " : "") +
+      "ありうる範囲 " + range.min.toLocaleString("ja-JP") + "〜" + range.max.toLocaleString("ja-JP") + "点";
+
+  $("heightPts").textContent = Math.round(heightPts).toLocaleString("ja-JP");
+  $("weightPts").textContent = Math.round(weightPts).toLocaleString("ja-JP");
+  $("ivPts").textContent = Math.round(ivPts).toLocaleString("ja-JP");
+  $("bonusPts").textContent = Math.round(bonusPts).toLocaleString("ja-JP");
+  setBar("heightBar", heightPts, 800);
+  setBar("weightBar", weightPts, 150);
+  setBar("ivBar", ivPts, 50);
+  setBar("bonusBar", bonusPts, 178);
+
+  if (pred){
+    $("heightDetail").textContent = "進化予測 約" + fmt(est.eHv * sp.baseH, 3) + "m（誤差範囲 " + fmtRange(pred.hMin, pred.hMax) + "m）";
+    $("weightDetail").textContent = "進化予測 約" + fmt(est.eWn * sp.baseW, 3) + "kg（誤差範囲 " + fmtRange(pred.wMin, pred.wMax) + "kg）";
+  } else {
+    $("heightDetail").textContent = "表示" + $("height").value + "m（図鑑の" + fmt(naiveHv, 2) + "倍）→ 推定 約" + fmt(est.eHv * sp.baseH, 3) + "m";
+    $("weightDetail").textContent = "表示" + $("weight").value + "kg（図鑑の" + fmt(naiveWn, 2) + "倍）→ 推定 約" + fmt(est.eWn * sp.baseW, 3) + "kg";
+  }
+  $("ivDetail").textContent = "こうげき" + ivs[0] + "・ぼうぎょ" + ivs[1] + "・HP" + ivs[2] + "（合計" + ivSum + "）";
+  $("bonusDetail").textContent = sp.band
+    ? (sp.band[2] ? "ギガだましゅは常にXXL扱い" : "このサイズ種はXXLボーナスなし")
+    : est.pXXL >= 0.995 ? "高さが図鑑の" + fmt(sp.xxlThreshold, 2) + "倍以上"
+    : est.pXXL <= 0.005 ? "高さが図鑑の" + fmt(sp.xxlThreshold, 2) + "倍未満"
+    : "XXLの可能性 約" + Math.round(est.pXXL * 100) + "%（期待値で計算）";
+
+  renderEvolutions(sp, est, ivSum, total);
+}
+
+/* 進化後の高さ・重さの倍率を求める。
+   XXL個体は、進化元のXXL範囲（1.5〜k倍）での位置が、
+   進化先のXXL範囲でも同じ位置になるよう換算される。
+   重さは個体ごとの「重さの素」が引き継がれるため、
+   XXLでは 重さ倍率' = 重さ倍率 − 高さ倍率 + 高さ倍率' になる。
+   XXLでない個体は倍率がそのまま引き継がれる。
+   バケッチャ／パンプジンは同じサイズ種の高さ範囲内での位置が保たれる。 */
+function evolvedRatios(source, target, heightRatio, weightRatio){
+  if (source.band && target.band){
+    var q = (heightRatio - source.band[0]) / (source.band[1] - source.band[0]);
+    q = Math.max(0, Math.min(1, q));
+    return {
+      heightRatio: target.band[0] + q * (target.band[1] - target.band[0]),
+      weightRatio: weightRatio
+    };
+  }
+  var v = heightRatio / source.scale;
+  if (v < 1.5 - 1e-9){
+    return { heightRatio: v * target.scale, weightRatio: weightRatio };
+  }
+  var qq = (v - 1.5) / (source.kClass - 1.5);
+  qq = Math.max(0, Math.min(1, qq));
+  var v2 = 1.5 + qq * (target.kClass - 1.5);
+  return {
+    heightRatio: v2 * target.scale,
+    weightRatio: Math.max(0.01, weightRatio - v + v2)
+  };
+}
+
+/* 進化後の誤差範囲。
+   進化前の本当の高さ倍率が [est.a, est.b]、重さ倍率が
+   [est.wnLo, est.wnHi] のどこかにあるとして、その全域を
+   進化の換算（XXL範囲内での位置の付け替え・重さの素の引き継ぎ）
+   に通し、進化後の高さ・重さ・ポイントの最小〜最大を求める。
+   重さは高さから決まる中心 ±0.5 の範囲に収まることも使う
+   （scoreRange と同じ扱い）。 */
+function evolvedRange(source, target, est, ivSum){
+  function scan(clampWeight){
+    var hMin = Infinity, hMax = -Infinity;
+    var wMin = Infinity, wMax = -Infinity;
+    var sMin = Infinity, sMax = -Infinity;
+    var ok = false;
+    for (var i = 0; i <= 800; i++){
+      var hv = est.a + (est.b - est.a) * i / 800;
+      var f = weightCenter(hv, source);
+      var wnMin = est.wnLo, wnMax = est.wnHi;
+      if (clampWeight){
+        wnMin = Math.max(wnMin, f - 0.5);
+        wnMax = Math.min(wnMax, f + 0.5);
+      }
+      if (wnMax < wnMin) continue;
+      ok = true;
+      [wnMin, wnMax].forEach(function(wn){
+        var ev = evolvedRatios(source, target, hv, wn);
+        var h = ev.heightRatio * target.baseH;
+        var w = ev.weightRatio * target.baseW;
+        var r = scoreFromRatios(target, ev.heightRatio, ev.weightRatio, ivSum);
+        var raw = r.heightPts + r.weightPts + r.ivPts + r.bonus;
+        if (h < hMin) hMin = h;
+        if (h > hMax) hMax = h;
+        if (w < wMin) wMin = w;
+        if (w > wMax) wMax = w;
+        if (raw < sMin) sMin = raw;
+        if (raw > sMax) sMax = raw;
+      });
+    }
+    return ok ? { hMin: hMin, hMax: hMax, wMin: wMin, wMax: wMax,
+                  scoreRawMin: sMin, scoreRawMax: sMax } : null;
+  }
+  return scan(true) || scan(false);
+}
+
+function renderEvolutions(sp, est, ivSum, currentTotal){
+  var area = $("evoArea");
+  var targets = sp.evolves.map(function(i){ return SPECIES[i]; }).filter(function(x){ return x; });
+  if (!targets.length){
+    area.innerHTML = '<p class="evo-empty">' + sp.name + ' は進化しません。</p>';
+    return;
+  }
+  var html = '<ul class="evo-list">';
+  targets.forEach(function(target){
+    var evolved = evolvedRatios(sp, target, est.eHv, est.eWn);
+    var r = scoreFromRatios(target, evolved.heightRatio, evolved.weightRatio, ivSum);
+    /* XXL判定ラインをまたぐ場合は、現在値と同じく期待値で比べる。
+       進化してもXXLかどうか自体は変わらないため確率はそのまま使える */
+    var total = Math.floor(r.heightPts + r.weightPts + r.ivPts + 178 * est.pXXL);
+    var range = evolvedRange(sp, target, est, ivSum);
+    var diff = total - currentTotal;
+    var diffClass = diff > 2 ? "up" : (diff < -2 ? "down" : "flat");
+    var diffText = diff > 2 ? ("▲ " + diff + "点 上がる")
+                 : diff < -2 ? ("▼ " + Math.abs(diff) + "点 下がる")
+                 : "ほぼ変わらない";
+    var limitText = target.band
+      ? "高さの範囲 " + fmt(target.band[0] * target.baseH, 2) + "〜" + fmt(target.band[1] * target.baseH, 2) + "m"
+      : "XXL上限 " + fmt(target.k, 2) + "倍";
+    html += '<li>' +
+      '<span class="evo-arrow" aria-hidden="true">→</span>' +
+      '<span class="evo-main"><span class="evo-name">' + target.name + '</span>' +
+      '<span class="evo-sub" style="display:block">' + limitText + '</span>' +
+      '<span class="evo-sub" style="display:block">高さ約' +
+        fmt(evolved.heightRatio * target.baseH, 2) + 'm' +
+        (range ? ' <span class="evo-range">（誤差範囲 ' + fmtRange(range.hMin, range.hMax) + 'm）</span>' : '') + '</span>' +
+      '<span class="evo-sub" style="display:block">重さ約' +
+        fmt(evolved.weightRatio * target.baseW, 2) + 'kg' +
+        (range ? ' <span class="evo-range">（誤差範囲 ' + fmtRange(range.wMin, range.wMax) + 'kg）</span>' : '') + '</span></span>' +
+      '<span class="evo-score"><span class="pts">約' + total.toLocaleString("ja-JP") + '点</span>' +
+      (range ? '<span class="evo-range" style="display:block">' +
+        rangeFloor(range.scoreRawMin).toLocaleString("ja-JP") + '〜' +
+        rangeCeil(range.scoreRawMax).toLocaleString("ja-JP") + '点</span>' : '') +
+      '<span class="evo-diff ' + diffClass + '" style="display:block">' + diffText + '</span></span>' +
+      '<button type="button" class="evo-btn" data-evolve="' + target.index + '"' +
+      ' data-height="' + (evolved.heightRatio * target.baseH).toFixed(3) + '"' +
+      ' data-weight="' + (evolved.weightRatio * target.baseW).toFixed(3) + '"' +
+      ' data-hratio="' + evolved.heightRatio.toFixed(8) + '"' +
+      ' data-wratio="' + evolved.weightRatio.toFixed(8) + '"' +
+      (range
+        ? ' data-hmin="' + range.hMin.toFixed(6) + '"' +
+          ' data-hmax="' + range.hMax.toFixed(6) + '"' +
+          ' data-wmin="' + range.wMin.toFixed(6) + '"' +
+          ' data-wmax="' + range.wMax.toFixed(6) + '"' +
+          ' data-smin="' + range.scoreRawMin.toFixed(4) + '"' +
+          ' data-smax="' + range.scoreRawMax.toFixed(4) + '"'
+        : '') +
+      '>進化させてみる</button>' +
+      '</li>';
+  });
+  html += '</ul>';
+  area.innerHTML = html;
+
+  area.querySelectorAll("[data-evolve]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var target = SPECIES[parseInt(btn.getAttribute("data-evolve"), 10)];
+      if (!target) return;
+      selectedSpecies = target;
+      searchInput.value = target.name;
+      hideCandidates();
+      $("height").value = btn.getAttribute("data-height");
+      $("weight").value = btn.getAttribute("data-weight");
+      /* 予測の中央値と誤差範囲を引き継ぐ。入力欄を手で
+         書き換えたら update() 側で予測扱いが解除される */
+      evolvedPrediction = btn.getAttribute("data-hmin") ? {
+        index: target.index,
+        heightStr: btn.getAttribute("data-height"),
+        weightStr: btn.getAttribute("data-weight"),
+        heightRatio: parseFloat(btn.getAttribute("data-hratio")),
+        weightRatio: parseFloat(btn.getAttribute("data-wratio")),
+        hMin: parseFloat(btn.getAttribute("data-hmin")),
+        hMax: parseFloat(btn.getAttribute("data-hmax")),
+        wMin: parseFloat(btn.getAttribute("data-wmin")),
+        wMax: parseFloat(btn.getAttribute("data-wmax")),
+        scoreRawMin: parseFloat(btn.getAttribute("data-smin")),
+        scoreRawMax: parseFloat(btn.getAttribute("data-smax")),
+        pXXL: est.pXXL,
+        ivSum: ivSum
+      } : null;
+      update();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
+renderIVs();
+update();
+</script>
+</body>
+</html>
