@@ -239,6 +239,19 @@
   .evo-btn:active{background:var(--teal-dark)}
   .evo-empty{font-size:14px;color:var(--sub);font-weight:500;line-height:1.7;margin:0}
 
+  /* 大親友との交換 */
+  .trade-panel{margin-top:16px}
+  @media (min-width:820px){ .trade-panel{margin-top:20px} }
+  .trade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:560px){ .trade-grid{grid-template-columns:1fr} }
+  .trade-stat{background:var(--panel-2);border-radius:14px;padding:14px 16px}
+  .trade-label{font-size:13px;font-weight:700;color:var(--sub)}
+  .trade-value{font-size:30px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+  .trade-value small{font-size:15px;font-weight:800}
+  .trade-sub{font-size:12.5px;color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums}
+  .trade-sub .up{color:var(--teal-dark)}
+  .trade-sub .down{color:var(--coral)}
+
   details.formula{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 20px}
   details.formula summary{
     min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:800;cursor:pointer;list-style:none;
@@ -385,9 +398,16 @@
     </section>
   </div>
 
+  <!-- 大親友との交換 -->
+  <section class="panel trade-panel" aria-labelledby="trade-h">
+    <h2 id="trade-h"><span class="num">2</span>大親友と交換すると？</h2>
+    <div id="tradeArea"></div>
+    <p class="note">大親友との交換では、各個体値が<strong>5〜15</strong>で振り直されます（5/5/5以上が確定）。合計は15〜45で、平均は30です。高さ・重さは変わらないので、ポイントの増減は個体値の合計だけで決まります。45/45を引く確率は1/1331（約0.08%）です。交換した個体は相手のものになるため、同種同士の交換などを想定した計算です。</p>
+  </section>
+
   <!-- 進化比較 -->
   <section class="panel evo-panel" aria-labelledby="evo-h">
-    <h2 id="evo-h"><span class="num">2</span>進化するとどうなる？</h2>
+    <h2 id="evo-h"><span class="num">3</span>進化するとどうなる？</h2>
     <div id="evoArea"></div>
     <p class="note">XXL個体は、進化先のXXL範囲（1.5倍〜k倍）の中で<strong>同じ位置</strong>になるよう高さが換算されます。たとえば上限1.75倍の種族でほぼ最大の個体は、上限1.55倍の種族に進化してもほぼ最大のままです。XXLでない個体は、高さ・重さの倍率がそのまま引き継がれます。バケッチャ／パンプジンは同じサイズ種同士で比べます。比較には補正後の推定値を使っています。</p>
     <p class="note"><strong>誤差範囲</strong>は、進化前の表示の四捨五入（小数第2位までなら±0.005）の中で本当の高さ・重さが動きうる幅を、進化後の高さ・重さ・ポイントに換算したものです。進化先の図鑑の重さが大きいほど、重さの範囲は広がります。「進化させてみる」を押した後も、この範囲を引き継いで表示します。</p>
@@ -406,6 +426,7 @@
       <p>理論上の上限は、高さ800点＋重さ150点＋個体値50点＋XXLボーナス178点で、およそ <strong>1178点</strong> です。</p>
       <p><strong>表示の四捨五入と補正</strong>：画面の高さ0.34mは、本当は0.335〜0.345mのどれかです。サイズはまず XXS／XS／平均／XL／XXL のクラスが決まり、その範囲内で高さが決まります。ただしXXLは95%が範囲の下側80%に集中し、上限に近い上側20%は5%しか出ません。この偏りと、重さが高さから一部決まる関係を使って、表示と両立する本当の高さ・重さの期待値を計算し、推定値として出しています。「ありうる範囲」は、四捨五入の幅の中で取りうる最小〜最大で、実際にありうる点数がはみ出さないよう下限は切り捨て・上限は切り上げて表示します。</p>
       <p>高さ・重さを小数第3位まで入力すると、その桁まで分かっているものとして誤差範囲が狭くなります。</p>
+      <p><strong>大親友との交換</strong>：各個体値が5〜15のどれかで振り直されるものとして、合計が今の合計を超える確率を数えています。期待値は、交換後の合計の平均30を使ったポイントです。最大個体（45/45）のポイントは、今の推定値に個体値分の差（50 ×（45 − 今の合計）÷ 45）を足したものです。</p>
     </div>
   </details>
 </div>
@@ -417,7 +438,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "1.2";
+var APP_VERSION = "1.4";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -986,9 +1007,11 @@ function isJustCompletedValue(v){
 function focusNextField(id){
   var el = $(id);
   el.focus();
-  /* 入力済みでもそのまま打ち直せるよう全選択する。
+  /* 入力済みでもそのまま打ち直せるよう全選択する。ただし重さ・高さの
+     number入力はiOSで選択範囲を持てず、select()がフォーカス移行を
+     邪魔する恐れがあるため、テキスト入力のときだけ行う。
      focusイベント側の判定を上書きし、この流れでは自動送りを有効にする */
-  if (el.select) { try { el.select(); } catch (e) {} }
+  if (el.type === "text" && el.select) { try { el.select(); } catch (e) {} }
   autoAdvanceArmed[id] = true;
 }
 function focusIVSection(){
@@ -1033,9 +1056,14 @@ function renderCandidates(){
       btn.appendChild(dex);
       btn.appendChild(name);
       btn.appendChild(meta);
-      /* pointerdownで選ぶと、タップが終わった時点でフォーカスが
-         名前欄に戻ってしまい重さ欄へ送れない。click（タップ完了）で
-         選んで、そのまま重さ欄へフォーカスする */
+      /* 候補をタップした瞬間に名前欄からフォーカスが外れると、
+         iOSではキーボードが閉じかけて、clickで重さ欄へフォーカスしても
+         移行に失敗することがある。pointerdownで既定動作を止めて
+         名前欄のフォーカス（とキーボード）を保ったままにし、
+         click（タップ完了）で選んで重さ欄へフォーカスを渡す */
+      btn.addEventListener("pointerdown", function(e){
+        e.preventDefault();
+      });
       btn.addEventListener("click", function(e){
         e.preventDefault();
         selectSpecies(sp);
@@ -1240,6 +1268,7 @@ function clearResult(message){
   ["heightPts","weightPts","ivPts","bonusPts"].forEach(function(id){ $(id).textContent = "—"; });
   ["heightBar","weightBar","ivBar","bonusBar"].forEach(function(id){ $(id).style.width = "0%"; });
   ["heightDetail","weightDetail","ivDetail","bonusDetail"].forEach(function(id){ $(id).textContent = ""; });
+  $("tradeArea").innerHTML = '<p class="evo-empty">名前・重さ・高さがそろうと、大親友と交換した場合の最大ポイント・上がる可能性・期待値を計算できます。</p>';
   $("evoArea").innerHTML = '<p class="evo-empty">名前・重さ・高さがそろうと、進化後のポイントと比較できます。</p>';
 }
 
@@ -1462,6 +1491,7 @@ function update(){
     : est.pXXL <= 0.005 ? "高さが図鑑の" + fmt(sp.xxlThreshold, 2) + "倍未満"
     : "XXLの可能性 約" + Math.round(est.pXXL * 100) + "%（期待値で計算）";
 
+  renderTrade(ivSum, heightPts + weightPts + ivPts + bonusPts, total);
   renderEvolutions(sp, est, ivSum, total);
 }
 
@@ -1535,6 +1565,53 @@ function evolvedRange(source, target, est, ivSum){
                   scoreRawMin: sMin, scoreRawMax: sMax } : null;
   }
   return scan(true) || scan(false);
+}
+
+/* 大親友との交換：各個体値が5〜15で振り直される（5/5/5以上確定）。
+   高さ・重さは変わらないため、ポイントの増減は個体値合計の増減だけで決まる。
+   合計1につき 50/45 点。交換後の合計は15〜45、平均30。
+   ・最大個体（45/45）を引いた場合の推定ポイント
+   ・合計が今を超えてポイントが上がる確率
+   ・交換後のポイントの期待値（合計の平均30で計算） */
+function renderTrade(ivSum, rawTotal, currentTotal){
+  var up = 0, all = 0;
+  for (var a = 5; a <= 15; a++)
+    for (var b = 5; b <= 15; b++)
+      for (var c = 5; c <= 15; c++){
+        all++;
+        if (a + b + c > ivSum) up++;
+      }
+  var upPct = up / all * 100;
+  var maxTotal = Math.floor(rawTotal + 50 * (45 - ivSum) / 45);
+  var maxDiff = maxTotal - currentTotal;
+  var expected = rawTotal + 50 * (30 - ivSum) / 45;
+  var expDiff = 50 * (30 - ivSum) / 45;
+  function signed(n, digits){
+    var t = Math.abs(n).toFixed(digits);
+    return n > 0.0001 ? "+" + t : (n < -0.0001 ? "−" + t : "±" + t);
+  }
+  function diffSpan(n, digits){
+    var cls = n > 0.0001 ? "up" : (n < -0.0001 ? "down" : "");
+    return '<span class="' + cls + '">現状から ' + signed(n, digits) + '点</span>';
+  }
+  $("tradeArea").innerHTML =
+    '<div class="trade-grid">' +
+      '<div class="trade-stat">' +
+        '<div class="trade-label">最大個体（45/45）なら</div>' +
+        '<div class="trade-value">約' + maxTotal.toLocaleString("ja-JP") + '<small>点</small></div>' +
+        '<div class="trade-sub">' + diffSpan(maxDiff, 0) + '</div>' +
+      '</div>' +
+      '<div class="trade-stat">' +
+        '<div class="trade-label">ポイントが上がる可能性</div>' +
+        '<div class="trade-value">' + upPct.toFixed(1) + '<small>%</small></div>' +
+        '<div class="trade-sub">' + (ivSum >= 45 ? 'すでに最大個体です' : '個体値合計 ' + ivSum + ' → ' + (ivSum + 1) + '以上') + '</div>' +
+      '</div>' +
+      '<div class="trade-stat">' +
+        '<div class="trade-label">交換後の期待値</div>' +
+        '<div class="trade-value">約' + expected.toLocaleString("ja-JP", {minimumFractionDigits:1, maximumFractionDigits:1}) + '<small>点</small></div>' +
+        '<div class="trade-sub">' + diffSpan(expDiff, 1) + '</div>' +
+      '</div>' +
+    '</div>';
 }
 
 function renderEvolutions(sp, est, ivSum, currentTotal){
