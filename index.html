@@ -64,7 +64,7 @@
   .wrap{max-width:980px;margin:0 auto}
   .version-row{display:flex;justify-content:flex-end;margin:0 4px 6px}
   .version{font-size:12px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-  .lead{margin:2px 4px 16px;font-size:15px;line-height:1.7;color:var(--sub);font-weight:500}
+  .lead{margin:2px 4px 12px;font-size:14px;line-height:1.6;color:var(--sub);font-weight:500}
   .lead strong{color:var(--ink)}
   .grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
   @media (min-width:820px){
@@ -72,7 +72,7 @@
     .grid{grid-template-columns:1.05fr .95fr;gap:20px}
     .result-panel{position:sticky;top:20px}
   }
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
   .panel h2{margin:0 0 14px;font-size:17px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
   .panel h2 .num{
     display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
@@ -81,7 +81,7 @@
 
   /* スクリーンショット読み取り（ブラウザ内OCR） */
   .ocr-box{
-    margin:0 0 18px;padding:14px;border:2px dashed var(--teal);border-radius:16px;
+    margin:0 0 14px;padding:12px 14px;border:2px dashed var(--teal);border-radius:16px;
     background:var(--teal-soft);
   }
   .ocr-title{font-size:15px;font-weight:800;margin:0 0 6px}
@@ -118,6 +118,18 @@
     background:var(--panel);color:var(--teal-dark);font:inherit;font-size:14px;font-weight:800;cursor:pointer;
   }
   .ocr-choice button:active{background:var(--teal-soft)}
+  /* 詳しい説明はタップで開く。普段は必要な情報だけを見せる。 */
+  .fold{margin-top:10px}
+  .fold summary{
+    min-height:40px;display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;
+    font-size:13px;font-weight:800;color:var(--teal-dark);
+  }
+  .fold summary::-webkit-details-marker{display:none}
+  .fold summary::after{content:"＋";margin-left:auto;color:var(--teal);font-weight:800}
+  .fold[open] summary::after{content:"－"}
+  .fold-body{font-size:13px;line-height:1.7;color:var(--sub);font-weight:500;padding:2px 0 6px}
+  .fold-body p{margin:6px 0}
+  .fold-body a{color:var(--teal-dark);font-weight:700}
   .field{display:block;margin-bottom:16px}
   .field > span,.field > label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
   input[type="text"],input[type="number"]{
@@ -158,12 +170,12 @@
   /* 進化でポイントが上がりうる種族を選んだときだけ、チップの直下に出す案内。
      下の進化比較までスクロールしなくても分かるようにする */
   .evo-up{
-    display:none;margin:-8px 0 18px;padding:11px 14px;border-radius:14px;
+    display:none;margin:-8px 0 14px;padding:9px 12px;border-radius:14px;
     background:var(--yellow-soft);border:2px solid var(--yellow);line-height:1.55;
   }
   .evo-up.show{display:block}
-  .evo-up-category + .evo-up-category{margin-top:10px}
-  .evo-up-title{font-size:15px;font-weight:800;color:var(--ink)}
+  .evo-up-category + .evo-up-category{margin-top:7px}
+  .evo-up-title{font-size:14px;font-weight:800;color:var(--ink)}
   .evo-up-title .up-mark{color:var(--teal-dark)}
   .evo-up-title .down-mark{color:var(--coral)}
   .evo-up-title .flat-mark{color:var(--sub)}
@@ -217,7 +229,7 @@
   .result-panel{overflow:hidden;padding:0}
   .result-top{
     background:linear-gradient(150deg,var(--teal) 0%,var(--teal-dark) 100%);
-    color:#fff;padding:22px 20px 18px;position:relative;
+    color:#fff;padding:16px 18px 14px;position:relative;
   }
   @media (prefers-color-scheme: dark){
     .result-top{background:linear-gradient(150deg,#12836d 0%,#0a5c4b 100%)}
@@ -228,28 +240,28 @@
   }
   .result-label{font-size:13px;font-weight:700;opacity:.92;letter-spacing:.06em}
   .score-row{display:flex;align-items:baseline;gap:8px;margin-top:2px;position:relative;z-index:1}
-  .score{font-size:64px;font-weight:800;line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .score{font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
   .score-unit{font-size:20px;font-weight:800}
   .xxl-badge{
     display:none;align-self:center;background:var(--yellow);color:#4a3400;font-size:14px;font-weight:800;
     border-radius:999px;padding:5px 14px;margin-left:4px;box-shadow:0 3px 10px rgba(0,0,0,.2);
   }
   .xxl-badge.show{display:inline-block}
-  .gauge{height:10px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden;position:relative;z-index:1}
+  .gauge{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:8px;overflow:hidden;position:relative;z-index:1}
   .gauge-fill{height:100%;border-radius:99px;background:var(--yellow);width:0%;transition:width .35s ease}
-  .gauge-note{font-size:12.5px;font-weight:700;opacity:.92;margin-top:7px;position:relative;z-index:1}
+  .gauge-note{font-size:12.5px;font-weight:700;opacity:.92;margin-top:5px;position:relative;z-index:1}
   .score-sub{font-size:13px;font-weight:700;opacity:.95;margin-top:3px;position:relative;z-index:1;line-height:1.6}
   .copy-range{
-    margin-top:9px;min-height:38px;padding:8px 14px;font:inherit;font-size:13px;font-weight:800;
+    margin-top:7px;min-height:36px;padding:7px 13px;font:inherit;font-size:13px;font-weight:800;
     color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);
     border-radius:999px;cursor:pointer;position:relative;z-index:1;font-variant-numeric:tabular-nums;
   }
   .copy-range[hidden]{display:none}
   .copy-range:active{background:rgba(255,255,255,.3)}
   .copy-range:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-  .result-body{padding:18px 20px 20px}
+  .result-body{padding:4px 18px 12px}
   .breakdown{list-style:none;margin:0;padding:0}
-  .breakdown li{padding:9px 0;border-bottom:1px dashed var(--line)}
+  .breakdown li{padding:8px 0;border-bottom:1px dashed var(--line)}
   .breakdown li:last-child{border-bottom:none}
   .bd-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
   .bd-name{font-size:15px;font-weight:700}
@@ -268,9 +280,10 @@
   .evo-panel{margin-top:16px}
   @media (min-width:820px){ .evo-panel{margin-top:20px} }
   .evo-list{list-style:none;margin:0;padding:0}
-  .evo-list li{
-    display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap;
-  }
+  .evo-list li{padding:10px 0;border-bottom:1px dashed var(--line)}
+  .evo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .evo-fold{margin-top:2px}
+  .evo-fold summary{min-height:36px}
   .evo-list li:last-child{border-bottom:none;padding-bottom:2px}
   .evo-arrow{color:var(--teal);font-weight:800;font-size:18px}
   .evo-main{flex:1;min-width:150px}
@@ -295,9 +308,9 @@
   @media (min-width:820px){ .trade-panel{margin-top:20px} }
   .trade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   @media (max-width:560px){ .trade-grid{grid-template-columns:1fr} }
-  .trade-stat{background:var(--panel-2);border-radius:14px;padding:14px 16px}
+  .trade-stat{background:var(--panel-2);border-radius:14px;padding:11px 14px}
   .trade-label{font-size:13px;font-weight:700;color:var(--sub)}
-  .trade-value{font-size:30px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+  .trade-value{font-size:26px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
   .trade-value small{font-size:15px;font-weight:800}
   .trade-sub{font-size:12.5px;color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums}
   .trade-sub .up{color:var(--teal-dark)}
@@ -325,7 +338,7 @@
 <body>
 <div class="wrap">
   <div class="version-row"><span class="version" id="appVersion"></span></div>
-  <p class="lead">ポケモンの<strong>名前・重さ・高さ・個体値</strong>を入れると、画面表示の四捨五入を補正しておひろめポイントを推定します。名前はひらがなでもカタカナでも検索でき、進化するとポイントがどう変わるかも比べられます。</p>
+  <p class="lead"><strong>名前・重さ・高さ・個体値</strong>から、おひろめポイントを推定します。進化後との比較もできます。</p>
 
   <div class="grid">
     <!-- 入力 -->
@@ -335,12 +348,19 @@
 
       <div class="ocr-box">
         <p class="ocr-title">スクショから入力</p>
-        <p class="ocr-note">ポケモンGOの鑑定画面スクリーンショットを選ぶと、名前・重さ・高さ・個体値を読み取ります。画像はこの端末の中だけで処理され、送信されません。初回だけ、読み取り機能（約9MB）を自動でダウンロードします。2回目以降は保存された機能を使うため、通常は再ダウンロードされません。</p>
-        <label class="ocr-button" id="ocrButton" for="ocrFile">鑑定画面のスクショを選ぶ</label>
-        <input class="ocr-file" type="file" id="ocrFile" accept="image/*">
+        <p class="ocr-note"><strong>鑑定画面＋通常画面の2枚</strong>を選ぶと、隠れた重さ・高さも読めて正確です。1枚でも使えます。<br><strong>名前は鑑定画面で認識するため、鑑定画面は必ず入れてください。</strong></p>
+        <label class="ocr-button" id="ocrButton" for="ocrFile">スクショを選ぶ（1〜2枚）</label>
+        <input class="ocr-file" type="file" id="ocrFile" accept="image/*" multiple>
         <div class="ocr-status" id="ocrStatus" role="status" aria-live="polite"></div>
         <div class="ocr-choice" id="ocrChoice"></div>
-        <p class="ocr-note" style="margin-top:10px">読み取りには <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>（Apache-2.0）を使います。読み取った値は必ず確認してください。</p>
+        <details class="fold">
+          <summary>読み取りについて</summary>
+          <div class="fold-body">
+            <p>鑑定画面からは名前と個体値、通常画面からは重さと高さを読み取り、2枚を組み合わせます。順番はどちらでも大丈夫です。</p>
+            <p>画像はこの端末の中だけで処理され、送信されません。初回だけ読み取り機能（約9MB）を自動でダウンロードし、2回目以降は通常そのまま使えます。</p>
+            <p>読み取りには <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>（Apache-2.0）を使います。読み取った値は必ず確認してください。</p>
+          </div>
+        </details>
       </div>
 
       <!-- 候補ボタンは label の外に置く。label の中にあると、iOSで候補を
@@ -353,7 +373,7 @@
                  role="combobox" aria-expanded="false" aria-controls="candidates" aria-autocomplete="list">
           <span class="candidates" id="candidates" role="listbox" aria-label="ポケモンの候補"></span>
         </span>
-        <span class="search-hint">1文字打つごとに、その文字を含むポケモンが候補に出ます。候補をタップして選んでください。アローラ・ガラル・ヒスイなどのすがたも検索できます。</span>
+        <span class="search-hint">候補をタップして選んでください。地方違いのすがたも検索できます。</span>
       </div>
       <div class="species-meta" id="speciesMeta" aria-live="polite"></div>
       <div class="evo-up" id="evoUpHint"></div>
@@ -426,6 +446,9 @@
         <button type="button" class="copy-range" id="copyRangeBtn" hidden aria-live="polite"></button>
       </div>
       <div class="result-body">
+        <details class="fold">
+          <summary>内訳を見る</summary>
+          <div class="fold-body">
         <ul class="breakdown">
           <li>
             <div class="bd-head">
@@ -456,7 +479,9 @@
             <div class="bar" aria-hidden="true"><div class="bar-fill bonus" id="bonusBar"></div></div>
           </li>
         </ul>
-        <p class="note">ゲーム画面の高さ・重さは小数第2位までしか表示されません。上の推定は、表示の裏にある本当の値を、サイズの出方の偏り（XXLは上限に近いほど出にくい、など）から逆算して補正したものです。それでも<strong>数点の誤差</strong>は残ります。タイプ別おひろめでは基準ポケモンが変わる回もあります。</p>
+        <p class="note">表示の四捨五入を補正した推定のため、<strong>数点の誤差</strong>が残ります。タイプ別おひろめでは基準ポケモンが変わる回もあります。</p>
+          </div>
+        </details>
       </div>
     </section>
   </div>
@@ -465,15 +490,25 @@
   <section class="panel evo-panel" aria-labelledby="evo-h">
     <h2 id="evo-h"><span class="num">2</span>進化するとどうなる？</h2>
     <div id="evoArea"></div>
-    <p class="note">XXL個体は、進化先のXXL範囲（1.5倍〜k倍）の中で<strong>同じ位置</strong>になるよう高さが換算されます。たとえば上限1.75倍の種族でほぼ最大の個体は、上限1.55倍の種族に進化してもほぼ最大のままです。XXLでない個体は、高さ・重さの倍率がそのまま引き継がれます。バケッチャ／パンプジンは同じサイズ種同士で比べます。比較には補正後の推定値を使っています。</p>
-    <p class="note"><strong>誤差範囲</strong>は、進化前の表示の四捨五入（小数第2位までなら±0.005）の中で本当の高さ・重さが動きうる幅を、進化後の高さ・重さ・ポイントに換算したものです。進化先の図鑑の重さが大きいほど、重さの範囲は広がります。「進化させてみる」を押した後も、この範囲を引き継いで表示します。</p>
+    <details class="fold">
+      <summary>進化の換算について</summary>
+      <div class="fold-body">
+        <p>XXL個体は、進化先のXXL範囲の中で<strong>同じ位置</strong>になるよう高さが換算されます。XXLでない個体は、高さ・重さの倍率がそのまま引き継がれます。</p>
+        <p><strong>誤差範囲</strong>は、表示の四捨五入の中で本当の高さ・重さが動きうる幅を、進化後の値に換算したものです。「進化させてみる」を押した後も引き継ぎます。</p>
+      </div>
+    </details>
   </section>
 
   <!-- 大親友との交換 -->
   <section class="panel trade-panel" aria-labelledby="trade-h">
     <h2 id="trade-h"><span class="num">3</span>大親友と交換すると？</h2>
     <div id="tradeArea"></div>
-    <p class="note">大親友との交換では、各個体値が<strong>5〜15</strong>で振り直されます（5/5/5以上が確定）。合計は15〜45で、平均は30です。高さ・重さは変わらないので、ポイントの増減は個体値の合計だけで決まります。45/45を引く確率は1/1331（約0.08%）です。交換した個体は相手のものになるため、同種同士の交換などを想定した計算です。</p>
+    <details class="fold">
+      <summary>交換の計算について</summary>
+      <div class="fold-body">
+        <p>大親友との交換では各個体値が<strong>5〜15</strong>で振り直され、合計は15〜45・平均30です。高さ・重さは変わりません。45/45の確率は1/1331（約0.08%）です。</p>
+      </div>
+    </details>
   </section>
 
   <details class="formula">
@@ -501,7 +536,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "2.5";
+var APP_VERSION = "3.3";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -1466,10 +1501,14 @@ function loadScreenshotImage(file){
   });
 }
 
-/* 指定範囲を切り取り、濃い文字だけを黒くした白黒画像にする。
-   ゲーム画面の文字は濃い青緑、背景は白〜薄い青なので、
-   明るさで分けるとOCRが読みやすくなる。 */
-function makeOcrCanvas(img, x0, y0, x1, y1, scale){
+/* 指定範囲を切り取り、OCR用の画像にする。
+   通常は濃い文字だけを黒くした白黒画像にする。ゲーム画面の文字は
+   濃い青緑、背景は白〜薄い青〜桃色なので、明るさで分けると
+   数字が読みやすくなる。
+   ただし小さい画像では文字の縁が薄くなり、二値化で画が消えたり
+   くっついたりして名前が読めなくなる。そのため名前の読み取りでは
+   mode="gray" で濃淡を残したまま渡す（鑑定文は白地なので安全）。 */
+function makeOcrCanvas(img, x0, y0, x1, y1, scale, mode){
   var sx = Math.max(0, Math.floor(x0));
   var sy = Math.max(0, Math.floor(y0));
   var sw = Math.min(img.naturalWidth - sx, Math.ceil(x1 - x0));
@@ -1489,14 +1528,17 @@ function makeOcrCanvas(img, x0, y0, x1, y1, scale){
   var data = imageData.data;
   for (var i = 0; i < data.length; i += 4){
     var lum = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
-    var v = lum < 145 ? 0 : 255;
+    /* 背景の色や濃さで読みやすい閾値が変わるため、標準は145とし、
+       読みにくい画面では110でも読み直す（modeに数値を渡す）。 */
+    var threshold = typeof mode === "number" ? mode : 145;
+    var v = mode === "gray" ? lum : (lum < threshold ? 0 : 255);
     data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
   }
   ctx.putImageData(imageData, 0, 0);
   return canvas;
 }
 
-function recognizeOcrRegion(worker, img, box, pageSegMode, whitelist, phase){
+function recognizeOcrRegionDetailed(worker, img, box, pageSegMode, whitelist, phase, mode){
   ocrPhase = phase;
   setOcrStatus(phase + "を読み取っています…", false, true);
   return worker.setParameters({
@@ -1504,11 +1546,36 @@ function recognizeOcrRegion(worker, img, box, pageSegMode, whitelist, phase){
     tessedit_char_whitelist: whitelist || "",
     preserve_interword_spaces: "1"
   }).then(function(){
-    var canvas = makeOcrCanvas(img, box[0], box[1], box[2], box[3], box[4] || 1.5);
-    return worker.recognize(canvas);
-  }).then(function(result){
-    return (result && result.data && result.data.text) || "";
+    var canvas = makeOcrCanvas(img, box[0], box[1], box[2], box[3], box[4] || 1.5, mode);
+    return worker.recognize(canvas, {}, { blocks: true }).then(function(result){
+      var words = [];
+      var blocks = (result && result.data && result.data.blocks) || [];
+      blocks.forEach(function(block){
+        (block.paragraphs || []).forEach(function(paragraph){
+          (paragraph.lines || []).forEach(function(line){
+            (line.words || []).forEach(function(word){
+              words.push({
+                text: word.text || "",
+                confidence: typeof word.confidence === "number" ? word.confidence : 0,
+                bbox: word.bbox || null
+              });
+            });
+          });
+        });
+      });
+      return {
+        text: (result && result.data && result.data.text) || "",
+        words: words,
+        canvasWidth: canvas.width,
+        canvasHeight: canvas.height
+      };
+    });
   });
+}
+
+function recognizeOcrRegion(worker, img, box, pageSegMode, whitelist, phase, mode){
+  return recognizeOcrRegionDetailed(worker, img, box, pageSegMode, whitelist, phase, mode)
+    .then(function(result){ return result.text; });
 }
 
 function normalizeOcrText(text){
@@ -1574,12 +1641,39 @@ function findSpeciesFromOcr(text){
     }
     searchFrom = konoPos + 2;
   }
-  /* 「この」が誤読された場合に備え、文中の完全一致も探す */
+  /* 「この」が誤読された場合に備え、文中の完全一致も探す。
+     ただし「○○のアメ」は進化前など別種族の名前のことがあるため、
+     直後に「ノアメ」が続く出現は種族名として扱わない。 */
   for (i = 0; i < names.length; i++){
     name = names[i];
-    if (name.length >= 3 && s.indexOf(name) >= 0){
+    if (name.length < 3) continue;
+    var at = s.indexOf(name);
+    while (at >= 0 && s.slice(at + name.length, at + name.length + 3) === "ノアメ"){
+      at = s.indexOf(name, at + 1);
+    }
+    if (at >= 0){
       return { baseName: baseSpeciesName(bases[name][0]), species: bases[name], exact: true };
     }
+  }
+  /* ここから先の曖昧な照合は、鑑定文の「この」が読めたときだけ行う。
+     通常画面の数字や飾りを種族名と誤認するより、空欄の方が安全。 */
+  if (pos < 0) return null;
+  /* 先頭の1文字だけが消えて読めた場合（例：「このケータ」）。
+     残りがそのまま種族名の後半と一致し、候補が1つだけなら採用する。 */
+  var stripDakuten = function(str){
+    return str.replace(/[ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポヴ]/g, function(c){
+      return "カキクケコサシスセソタチツテトハヒフヘホハヒフヘホウ"
+        .charAt("ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポヴ".indexOf(c));
+    });
+  };
+  var plainTail = stripDakuten(tail);
+  var suffixMatches = names.filter(function(candidate){
+    return candidate.length >= 4 &&
+      plainTail.indexOf(stripDakuten(candidate.slice(1))) === 0;
+  });
+  if (suffixMatches.length === 1){
+    name = suffixMatches[0];
+    return { baseName: baseSpeciesName(bases[name][0]), species: bases[name], exact: false };
   }
   var best = null;
   names.forEach(function(candidate){
@@ -1603,7 +1697,7 @@ function findSpeciesFromOcr(text){
   return { baseName: baseSpeciesName(species[0]), species: species, exact: false };
 }
 
-function parseOcrMeasure(text, unit, maxValue){
+function parseOcrMeasureCandidateDetails(text, unit, maxValue){
   var s = normalizeOcrText(text).toLowerCase()
     .replace(/,/g, ".")
     .replace(/ｋ/g, "k").replace(/ｇ/g, "g").replace(/ｍ/g, "m");
@@ -1612,6 +1706,7 @@ function parseOcrMeasure(text, unit, maxValue){
   var pattern = unit === "kg"
     ? /(\d{1,4})(?:\.(\d{1,2}))?\s*kg/g
     : /(\d{1,3})(?:\.(\d{1,2}))?\s*m/g;
+  var values = [];
   var match;
   while ((match = pattern.exec(s)) !== null){
     /* 「07kg」のように先頭が隠れた断片を、整数表示と誤認しない */
@@ -1624,12 +1719,30 @@ function parseOcrMeasure(text, unit, maxValue){
        ちょうど整数の個体は手入力してもらう方が、誤入力より安全。 */
     if (!match[2] && ((unit === "kg" && value >= 10) || (unit === "m" && value >= 1))) continue;
     if (value > 0 && value <= maxValue){
-      return value.toFixed(2);
+      var formatted = value.toFixed(2);
+      var existing = null;
+      values.forEach(function(candidate){
+        if (candidate.value === formatted) existing = candidate;
+      });
+      if (existing){
+        existing.decimal = existing.decimal || !!match[2];
+      } else {
+        values.push({ value: formatted, decimal: !!match[2] });
+      }
     }
   }
-  return "";
+  return values;
 }
 
+function parseOcrMeasureCandidates(text, unit, maxValue){
+  return parseOcrMeasureCandidateDetails(text, unit, maxValue)
+    .map(function(candidate){ return candidate.value; });
+}
+
+function parseOcrMeasure(text, unit, maxValue){
+  var values = parseOcrMeasureCandidates(text, unit, maxValue);
+  return values.length ? values[0] : "";
+}
 /* 鑑定バッジやリーダーが重さ・高さの帯に重なっているかを見る。
    数字の一部だけ見えている帯は、断片を完全な値と誤認しやすいため使わない。
    通常の背景は白〜青系で、バッジの橙／桃色やリーダーの肌色とは色が違う。
@@ -1737,40 +1850,48 @@ function detectIvsFromScreenshot(img){
     };
   }
 
-  var best = null;
   /* バーの左端と1分割分の幅を少しずつずらして試す。
      スマホは左端約12％・分割幅約11.5％、iPadは左端約9.5％・
-     分割幅約9.5％になるが、どちらも同じ探索で見つける。 */
-  for (var x0Ratio = 0.03; x0Ratio <= 0.1801; x0Ratio += 0.005){
-    for (var pitchRatio = 0.07; pitchRatio <= 0.1401; pitchRatio += 0.005){
+     分割幅約9.5％。左右に白い余白が付いた画像や横広画面では
+     左端が25％前後・分割幅が7％台まで寄るため、探索範囲は
+     その分まで広げて、同じ判定で見つける。
+     候補は1つに絞らず上位を残し、最後の被覆チェックを通る
+     ものから順に採用する（パネル下の白い帯のような、たまたま
+     条件に合う行に引っ張られて全体を諦めないため）。 */
+  var geometries = [];
+  var yStart = Math.round(h * 0.35);
+  var yEnd = Math.round(h * 0.98);
+  for (var x0Ratio = 0.03; x0Ratio <= 0.3001; x0Ratio += 0.005){
+    for (var pitchRatio = 0.05; pitchRatio <= 0.1401; pitchRatio += 0.005){
       var starts = [x0Ratio, x0Ratio + pitchRatio, x0Ratio + pitchRatio * 2];
       var segmentWidth = pitchRatio * 0.95;
-      if (starts[2] + segmentWidth > 0.62) continue;
+      if (starts[2] + segmentWidth > 0.68) continue;
       var ranges = starts.map(function(startRatio){
         return [
           Math.round(startRatio * w),
           Math.round((startRatio + segmentWidth) * w)
         ];
       });
+      var segWidths = ranges.map(function(range){ return range[1] - range[0]; });
+      if (segWidths[0] < 8) continue;
 
       var candidates = [];
       /* 上下を切り取ったスクショではパネルが大きく上下するため、
          探索範囲を画面の35％〜98％まで広げる。 */
-      var yStart = Math.round(h * 0.35);
-      var yEnd = Math.round(h * 0.98);
       for (var yy = yStart; yy <= yEnd; yy++){
-        var coverageTotal = 0;
-        var minCoverage = 1;
-        for (var seg = 0; seg < 3; seg++){
-          var stats = segmentStats(yy, ranges[seg][0], ranges[seg][1], 0);
-          coverageTotal += stats.coverage;
-          minCoverage = Math.min(minCoverage, stats.coverage);
-        }
-        var coverage = coverageTotal / 3;
-        if (coverage > 0.72 && minCoverage > 0.55){
+        var rowPrefix = classifiedPrefix[yy];
+        var cov0 = (rowPrefix[ranges[0][1]] - rowPrefix[ranges[0][0]]) / segWidths[0];
+        if (cov0 <= 0.55) continue;
+        var cov1 = (rowPrefix[ranges[1][1]] - rowPrefix[ranges[1][0]]) / segWidths[1];
+        if (cov1 <= 0.55) continue;
+        var cov2 = (rowPrefix[ranges[2][1]] - rowPrefix[ranges[2][0]]) / segWidths[2];
+        if (cov2 <= 0.55) continue;
+        var coverage = (cov0 + cov1 + cov2) / 3;
+        if (coverage > 0.72){
           candidates.push({ y: yy, coverage: coverage });
         }
       }
+      if (candidates.length < 3) continue;
 
       var clusters = [];
       candidates.forEach(function(candidate){
@@ -1781,9 +1902,14 @@ function detectIvsFromScreenshot(img){
           last.push(candidate);
         }
       });
+      /* バーには厚みがある。1〜2行だけの帯はパネルの縁や
+         白い区切り線であることが多いため、段の候補にしない。 */
+      var minClusterHeight = Math.max(2, pitchRatio * w * 0.04);
       clusters = clusters.filter(function(cluster){
-        return cluster[cluster.length - 1].y - cluster[0].y <= w * 0.04;
+        var clusterHeight = cluster[cluster.length - 1].y - cluster[0].y;
+        return clusterHeight >= minClusterHeight && clusterHeight <= w * 0.04;
       });
+      if (clusters.length < 3) continue;
       var centers = clusters.map(function(cluster){
         var weightTotal = 0;
         var weightedY = 0;
@@ -1809,32 +1935,44 @@ function detectIvsFromScreenshot(img){
             var score = centers[i].coverage + centers[j].coverage + centers[k].coverage -
               Math.abs(gap1 - gap2) * 0.5 -
               Math.abs((gap1 + gap2) / 2 - 0.78) * 0.5;
-            if (!best || score > best.score){
-              best = { score: score, ys: ys, ranges: ranges };
-            }
+            geometries.push({ score: score, ys: ys, ranges: ranges });
           }
         }
       }
     }
   }
-  if (!best) return null;
+  if (!geometries.length) return null;
+  geometries.sort(function(a, b){ return b.score - a.score; });
 
-  var result = [];
-  for (var row = 0; row < 3; row++){
-    var totalUnits = 0;
-    var coverageTotal = 0;
-    for (var seg2 = 0; seg2 < 3; seg2++){
-      var segStats = segmentStats(
-        best.ys[row], best.ranges[seg2][0], best.ranges[seg2][1], 2
-      );
-      if (!segStats.samples || segStats.coverage < 0.55) return null;
-      coverageTotal += segStats.coverage;
-      totalUnits += (segStats.filled / segStats.classified) * 5;
+  var tried = {};
+  for (var g = 0; g < geometries.length && g < 60; g++){
+    var geometry = geometries[g];
+    var key = geometry.ys.map(function(y){ return Math.round(y); }).join("/") +
+      ":" + geometry.ranges[0][0] + "," + geometry.ranges[1][0];
+    if (tried[key]) continue;
+    tried[key] = true;
+    var result = [];
+    var valid = true;
+    for (var row = 0; row < 3 && valid; row++){
+      var totalUnits = 0;
+      var coverageTotal = 0;
+      for (var seg2 = 0; seg2 < 3; seg2++){
+        var segStats = segmentStats(
+          geometry.ys[row], geometry.ranges[seg2][0], geometry.ranges[seg2][1], 2
+        );
+        if (!segStats.samples || !segStats.classified || segStats.coverage < 0.55){
+          valid = false;
+          break;
+        }
+        coverageTotal += segStats.coverage;
+        totalUnits += (segStats.filled / segStats.classified) * 5;
+      }
+      if (!valid || coverageTotal / 3 < 0.7){ valid = false; break; }
+      result.push(Math.max(0, Math.min(15, Math.round(totalUnits))));
     }
-    if (coverageTotal / 3 < 0.7) return null;
-    result.push(Math.max(0, Math.min(15, Math.round(totalUnits))));
+    if (valid) return result;
   }
-  return result;
+  return null;
 }
 function showOcrSpeciesChoice(found){
   var box = $("ocrChoice");
@@ -1858,7 +1996,7 @@ function showOcrSpeciesChoice(found){
   box.className = "ocr-choice show";
 }
 
-function applyOcrResult(found, weight, height, detectedIvs){
+function applyOcrResult(found, weight, height, detectedIvs, extraWarnings){
   selectedSpecies = null;
   evolvedPrediction = null;
   searchInput.value = found ? found.baseName : "";
@@ -1869,7 +2007,7 @@ function applyOcrResult(found, weight, height, detectedIvs){
   renderIVs();
 
   var lines = [];
-  var warnings = [];
+  var warnings = (extraWarnings || []).slice();
   if (found){
     lines.push("名前：" + found.baseName + (found.exact ? "" : "（誤読の可能性があるため確認してください）"));
     if (found.species.length === 1){
@@ -1882,7 +2020,7 @@ function applyOcrResult(found, weight, height, detectedIvs){
   lines.push("重さ：" + (weight ? weight + "kg" : "読み取れませんでした"));
   lines.push("高さ：" + (height ? height + "m" : "読み取れませんでした"));
   if (!weight || !height){
-    warnings.push("タグや鑑定表示で隠れている場合は、タグを外して撮り直すか、見えない部分を手入力してください。隠れた数字は推測していません。");
+    warnings.push("隠れている数字は推測していません。通常画面も一緒に選ぶか、見えない部分を手入力してください。");
   }
   if (detectedIvs){
     lines.push("個体値：" + detectedIvs.join(" / "));
@@ -1905,91 +2043,321 @@ function applyOcrResult(found, weight, height, detectedIvs){
 }
 
 $("ocrFile").addEventListener("change", function(e){
-  var file = e.target.files && e.target.files[0];
+  var files = Array.prototype.slice.call(e.target.files || [], 0, 2);
   e.target.value = "";
-  if (!file || ocrBusy) return;
+  if (!files.length || ocrBusy) return;
   ocrBusy = true;
   $("ocrButton").setAttribute("aria-disabled", "true");
   $("ocrChoice").className = "ocr-choice";
   $("ocrChoice").innerHTML = "";
   setOcrStatus("スクリーンショットを開いています…", false, true);
 
-  var loaded = null;
-  loadScreenshotImage(file).then(function(result){
-    loaded = result;
+  var loadedList = [];
+  Promise.all(files.map(loadScreenshotImage)).then(function(results){
+    loadedList = results;
     setOcrStatus("読み取り機能を準備しています。初回だけダウンロードに少し時間がかかります…", false, true);
     return getOcrWorker();
   }).then(function(worker){
-    var img = loaded.img;
-    var W = img.naturalWidth;
-    var H = img.naturalHeight;
-    if (!W || !H || H < W){
-      throw new Error("縦向きの鑑定画面スクリーンショットを選んでください。");
+    /* 先に個体値バーがあるかを見て、鑑定画面と通常画面を振り分ける。
+       選ぶ順番はどちらでもよい。鑑定画面からは名前と個体値、
+       通常画面からは隠れていない重さと高さを読む。 */
+    var images = loadedList.map(function(loaded, index){
+      var img = loaded.img;
+      var W = img.naturalWidth;
+      var H = img.naturalHeight;
+      if (!W || !H || H < W){
+        throw new Error("縦向きのスクリーンショットを選んでください。");
+      }
+      return {
+        img: img, W: W, H: H, index: index,
+        label: files.length > 1 ? (index + 1) + "枚目の" : "",
+        detectedIvs: detectIvsFromScreenshot(img),
+        found: null, weight: "", height: ""
+      };
+    });
+    var appraisalImages = images.filter(function(item){ return item.detectedIvs; });
+    var normalImages = images.filter(function(item){ return !item.detectedIvs; });
+    /* どちらも同じ種類に見える場合は、両方から読んで組み合わせる */
+    var nameImages = appraisalImages.length ? appraisalImages : images;
+    var measureImages = normalImages.length ? normalImages.concat(appraisalImages) : images;
+
+    function recognizeSpecies(item){
+      var W = item.W, H = item.H, img = item.img;
+      /* 名前は行の位置を固定せず、下部の文章全体を先にOCRして
+         「この○○」という文章から種族名を探す。
+         小さい画像では二値化で文字の画が消えるため、鑑定文の
+         白地を活かして濃淡を残す読み方を先に試し、だめなら
+         白黒化でも読む。 */
+      var nameAttempts = [
+        { box: [W * 0.015, H - W * 0.34, W * 0.985, H, 1.2], psm: 6, mode: "gray" },
+        { box: [W * 0.015, H - W * 0.34, W * 0.985, H, 1.2], psm: 6 },
+        { box: [W * 0.015, H - W * 0.45, W * 0.985, H, 1.2], psm: 11, mode: "gray" },
+        { box: [W * 0.015, H - W * 0.20, W * 0.985, H, 1.2], psm: 6, mode: "gray" },
+        { box: [W * 0.015, H - W * 0.12, W * 0.985, H, 1.35], psm: 6, mode: "gray" },
+        { box: [W * 0.03, H - W * 0.248, W * 0.97, H - W * 0.188, 1.35], psm: 7, mode: "gray" },
+        { box: [W * 0.03, H - W * 0.183, W * 0.97, H - W * 0.123, 1.35], psm: 7, mode: "gray" }
+      ];
+      function attempt(index, fallback){
+        if (index >= nameAttempts.length) return Promise.resolve(fallback || null);
+        var a = nameAttempts[index];
+        return recognizeOcrRegion(worker, img, a.box, a.psm, "", item.label + "名前", a.mode)
+          .then(function(nameText){
+            var found = findSpeciesFromOcr(nameText);
+            if (found && found.exact) return found;
+            return attempt(index + 1, fallback || found);
+          });
+      }
+      return attempt(0, null).then(function(found){
+        item.found = found;
+        return found;
+      });
     }
-    var detectedIvs = detectIvsFromScreenshot(img);
-    /* 名前は行の位置を固定せず、下部の文章全体を先にOCRして
-       「この○○」という文章から種族名を探す。端末や鑑定文の行数で
-       名前の行が上下しても拾えるようにし、読めない場合だけ
-       狭い範囲を順に試す。 */
-    var nameAttempts = [
-      { box: [W * 0.015, H - W * 0.34, W * 0.985, H, 1.2], psm: 6 },
-      { box: [W * 0.015, H - W * 0.45, W * 0.985, H, 1.2], psm: 11 },
-      { box: [W * 0.015, H - W * 0.20, W * 0.985, H, 1.2], psm: 6 },
-      { box: [W * 0.015, H - W * 0.12, W * 0.985, H, 1.35], psm: 6 },
-      { box: [W * 0.03, H - W * 0.248, W * 0.97, H - W * 0.188, 1.35], psm: 7 },
-      { box: [W * 0.03, H - W * 0.183, W * 0.97, H - W * 0.123, 1.35], psm: 7 }
-    ];
-    function recognizeSpecies(index, fallback){
-      if (index >= nameAttempts.length) return Promise.resolve(fallback || null);
-      var attempt = nameAttempts[index];
-      return recognizeOcrRegion(worker, img, attempt.box, attempt.psm, "", "名前")
-        .then(function(nameText){
-          var found = findSpeciesFromOcr(nameText);
-          if (found && found.exact) return found;
-          return recognizeSpecies(index + 1, fallback || found);
+
+    /* 重さ・高さは決まった帯だけを見ない。
+       まず画面の下半分全体をOCRし、「○○kg」「○○m」という
+       単位付きの候補を、読み取りの自信度と左右の位置で評価する。
+       端末・タグ・切り取りで数字の行が上下しても拾える。
+       自信度が低い候補は採用せず、その場合だけ狭い範囲を
+       ずらしながら読む予備方式へ進む。 */
+    function addMeasureCandidate(item, key, value, score, hasDecimal){
+      if (!value || score < 35) return;
+      if (!item.measureCandidates) item.measureCandidates = { weight: [], height: [] };
+      var list = item.measureCandidates[key];
+      var existing = null;
+      list.forEach(function(candidate){
+        if (candidate.value === value) existing = candidate;
+      });
+      if (existing){
+        existing.max = Math.max(existing.max, score);
+        existing.votes++;
+        existing.decimal = existing.decimal || !!hasDecimal;
+      } else {
+        list.push({ value: value, max: score, votes: 1, decimal: !!hasDecimal });
+      }
+      /* 候補の信頼度は「一番自信のあった読み取り」を主とし、
+         別の読み方でも同じ値が出た分だけ少し上げる（上限あり）。
+         誤読が何度も出る画面で、回数だけで正しい値を
+         押しのけないようにするため。
+         小数点のない候補は、数字が割れて読めた末尾の断片
+         （例：798.12kg →「2kg」）であることが多い。
+         ちょうど整数の表示は珍しいため、小数付き候補より
+         優先しないよう大きく減点する。 */
+      function effective(candidate){
+        return candidate.max + Math.min(24, 12 * (candidate.votes - 1)) -
+          (candidate.decimal ? 0 : 40);
+      }
+      list.forEach(function(candidate){ candidate.effective = effective(candidate); });
+      list.sort(function(a, b){ return b.effective - a.effective; });
+      item[key] = list[0].value;
+      item[key + "Score"] = list[0].effective;
+    }
+
+    function collectBroadCandidates(item, result){
+      [["weight", "kg", 2000], ["height", "m", 100]].forEach(function(spec){
+        var key = spec[0], unit = spec[1], maxValue = spec[2];
+        var foundInWords = false;
+        result.words.forEach(function(word){
+          parseOcrMeasureCandidateDetails(word.text, unit, maxValue).forEach(function(candidate){
+            var value = candidate.value;
+            foundInWords = true;
+            var score = word.confidence;
+            if (word.bbox && result.canvasWidth){
+              var centerX = (word.bbox.x0 + word.bbox.x1) / 2 / result.canvasWidth;
+              /* 重さは左、高さは右という並びだけを弱い手がかりにする */
+              if (key === "weight") score += centerX < 0.5 ? 8 : -25;
+              if (key === "height") score += centerX > 0.5 ? 8 : -25;
+            }
+            addMeasureCandidate(item, key, value, score, candidate.decimal);
+          });
         });
+        if (!foundInWords){
+          parseOcrMeasureCandidateDetails(result.text, unit, maxValue).forEach(function(candidate){
+            addMeasureCandidate(item, key, candidate.value, 45, candidate.decimal);
+          });
+        }
+      });
     }
-    /* タグがあると重さ・高さの行が下へずれるため、2つの高さの帯を順に試す。
-       数字と単位がそろった形で読めた場合だけ採用し、隠れた数字は推測しない。 */
-    function recognizeMeasure(x0, x1, whitelist, unit, maxValue, phase){
-      /* 通常の2帯を先に試し、上下を切り取った画像で読めない場合だけ
-         帯を上下へずらして探す。 */
+
+    function broadMeasureScan(item){
+      var scale = Math.max(0.8, Math.min(1.6, 1000 / item.W));
+      /* 1回の読み取りは拡大率との相性で当たったり外れたりする。
+         自信度が十分に高い候補がそろうまでは、読み方（PSM）と
+         拡大率を変えて読み直し、同じ値が出た候補を強くする。
+         自信度60程度の候補は誤読のことがあるため、それだけで
+         打ち切らない。上部を切り取った画像では数字の行が画面の
+         上の方へ寄るため、最後は範囲を上まで広げて読む。 */
+      var attempts = [
+        { top: 0.28, scale: scale, psm: 6 },
+        { top: 0.28, scale: scale, psm: 11 },
+        { top: 0.28, scale: scale * 0.85, psm: 11 },
+        { top: 0.28, scale: scale * 0.45, psm: 11 },
+        { top: 0.28, scale: scale, psm: 6, mode: 110 },
+        { top: 0.28, scale: scale * 0.6, psm: 6 },
+        { top: 0.28, scale: scale, psm: 11, mode: 110 },
+        { top: 0.28, scale: scale * 0.85, psm: 11, mode: 125 },
+        { top: 0.05, scale: scale, psm: 6 },
+        { top: 0.05, scale: scale * 0.45, psm: 11 }
+      ];
+      function attempt(index){
+        if (index >= attempts.length) return Promise.resolve();
+        if ((item.weightScore || 0) >= 85 && (item.heightScore || 0) >= 85){
+          return Promise.resolve();
+        }
+        var a = attempts[index];
+        var box = [0, item.H * a.top, item.W, item.H, a.scale];
+        return recognizeOcrRegionDetailed(
+          worker, item.img, box, a.psm, "0123456789.kgm,/", item.label + "重さ・高さ", a.mode
+        ).then(function(result){
+          collectBroadCandidates(item, result);
+          return attempt(index + 1);
+        });
+      }
+      return attempt(0);
+    }
+
+    function narrowMeasureScan(item, key){
+      var isWeight = key === "weight";
+      var x0 = isWeight ? 0.035 : 0.625;
+      var x1 = isWeight ? 0.375 : 0.965;
+      var whitelist = isWeight ? "0123456789.kg" : "0123456789.m";
+      var unit = isWeight ? "kg" : "m";
+      var maxValue = isWeight ? 2000 : 100;
+      var phase = isWeight ? "重さ" : "高さ";
       var bands = [
         [0.530, 0.558], [0.575, 0.603],
         [0.535, 0.565], [0.525, 0.565], [0.555, 0.595],
         [0.545, 0.585], [0.505, 0.545], [0.600, 0.640],
         [0.480, 0.520], [0.625, 0.665], [0.455, 0.495],
-        [0.650, 0.690], [0.430, 0.470]
+        [0.650, 0.690], [0.430, 0.470], [0.675, 0.715],
+        [0.405, 0.445], [0.700, 0.740]
       ];
       function attempt(index){
-        if (index >= bands.length) return Promise.resolve("");
-        var box = [W * x0, H * bands[index][0], W * x1, H * bands[index][1], 2];
-        if (measureBandOccluded(img, box)) return attempt(index + 1);
-        return recognizeOcrRegion(worker, img, box, 7, whitelist, phase).then(function(text){
-          var value = parseOcrMeasure(text, unit, maxValue);
-          return value || attempt(index + 1);
+        if (index >= bands.length || (item[key + "Score"] || 0) >= 80){
+          return Promise.resolve();
+        }
+        var box = [item.W * x0, item.H * bands[index][0],
+                   item.W * x1, item.H * bands[index][1], 2];
+        if (measureBandOccluded(item.img, box)) return attempt(index + 1);
+        return recognizeOcrRegionDetailed(
+          worker, item.img, box, 7, whitelist, item.label + phase
+        ).then(function(result){
+          var added = false;
+          result.words.forEach(function(word){
+            parseOcrMeasureCandidateDetails(word.text, unit, maxValue).forEach(function(candidate){
+              /* 狭く切り取った読み取りは、全体読みより少し重く見る */
+              addMeasureCandidate(item, key, candidate.value, word.confidence + 20, candidate.decimal);
+              added = true;
+            });
+          });
+          if (!added){
+            parseOcrMeasureCandidateDetails(result.text, unit, maxValue).forEach(function(candidate){
+              addMeasureCandidate(item, key, candidate.value, 55, candidate.decimal);
+            });
+          }
+          return attempt(index + 1);
         });
       }
       return attempt(0);
     }
-    return recognizeSpecies(0, null)
-      .then(function(found){
-        return recognizeMeasure(0.035, 0.375, "0123456789.kg", "kg", 2000, "重さ")
-          .then(function(weight){
-            return recognizeMeasure(0.625, 0.965, "0123456789.m", "m", 100, "高さ")
-              .then(function(height){
-                var validated = validateOcrMeasures(found, weight, height);
-                return {
-                  found: found,
-                  weight: validated.weight,
-                  height: validated.height,
-                  detectedIvs: detectedIvs
-                };
-              });
+
+    function recognizeMeasures(item){
+      return broadMeasureScan(item).then(function(){
+        var chain = Promise.resolve();
+        ["weight", "height"].forEach(function(key){
+          chain = chain.then(function(){
+            if ((item[key + "Score"] || 0) >= 60) return null;
+            return narrowMeasureScan(item, key);
           });
+        });
+        return chain;
+      }).then(function(){
+        /* 上位2候補が僅差で割れている場合は、どちらが正しいか
+           決められない。誤った値を入れるより空欄にして、
+           手入力や通常画面の追加に回す方が安全。 */
+        ["weight", "height"].forEach(function(key){
+          var list = item.measureCandidates && item.measureCandidates[key];
+          if (list && list.length > 1 &&
+              list[1].effective >= 55 &&
+              list[0].effective - list[1].effective < 18){
+            item[key] = "";
+            item[key + "Score"] = 0;
+          }
+        });
       });
+    }
+
+    /* 名前：鑑定画面を優先し、読めなければもう1枚も試す */
+    var nameChain = Promise.resolve(null);
+    nameImages.forEach(function(item){
+      nameChain = nameChain.then(function(found){
+        if (found && found.exact) return found;
+        return recognizeSpecies(item).then(function(next){
+          return next || found;
+        });
+      });
+    });
+    if (appraisalImages.length && normalImages.length){
+      normalImages.forEach(function(item){
+        nameChain = nameChain.then(function(found){
+          if (found) return found;
+          return recognizeSpecies(item);
+        });
+      });
+    }
+
+    return nameChain.then(function(found){
+      /* 重さ・高さ：通常画面を先に読み、そろえば鑑定画面の
+         隠れた数字は読まない。足りない分だけもう1枚で補う。 */
+      var measureChain = Promise.resolve();
+      measureImages.forEach(function(item){
+        measureChain = measureChain.then(function(){
+          var haveWeight = images.some(function(x){ return (x.weightScore || 0) >= 60; });
+          var haveHeight = images.some(function(x){ return (x.heightScore || 0) >= 60; });
+          if (haveWeight && haveHeight) return null;
+          return recognizeMeasures(item);
+        });
+      });
+      return measureChain.then(function(){
+        var warnings = [];
+        var detectedIvs = null;
+        images.forEach(function(item){
+          if (!item.detectedIvs) return;
+          if (!detectedIvs){
+            detectedIvs = item.detectedIvs;
+          } else if (detectedIvs.join("/") !== item.detectedIvs.join("/")){
+            warnings.push("2枚の個体値が違うため、同じポケモンの画面か確認してください。");
+          }
+        });
+        function pickMeasure(key, unitLabel){
+          var candidates = measureImages
+            .filter(function(item){ return item[key]; })
+            .map(function(item){
+              return { value: item[key], score: item[key + "Score"] || 0 };
+            })
+            .sort(function(a, b){ return b.score - a.score; });
+          if (candidates.length > 1 && candidates[0].value !== candidates[1].value &&
+              candidates[1].score >= 60){
+            warnings.push("2枚の" + unitLabel + "が違うため、同じポケモンの画面か確認してください。");
+          }
+          return candidates.length ? candidates[0].value : "";
+        }
+        var validated = validateOcrMeasures(
+          found, pickMeasure("weight", "重さ"), pickMeasure("height", "高さ")
+        );
+        if (files.length > 1 && (!appraisalImages.length || !normalImages.length)){
+          warnings.push("鑑定画面と通常画面を1枚ずつ選ぶと、読み取れる範囲が広がります。");
+        }
+        return {
+          found: found,
+          weight: validated.weight,
+          height: validated.height,
+          detectedIvs: detectedIvs,
+          warnings: warnings
+        };
+      });
+    });
   }).then(function(result){
-    applyOcrResult(result.found, result.weight, result.height, result.detectedIvs);
+    applyOcrResult(result.found, result.weight, result.height, result.detectedIvs, result.warnings);
   }).catch(function(err){
     setOcrStatus(
       (err && err.message ? err.message : "読み取りに失敗しました。") +
@@ -2000,10 +2368,9 @@ $("ocrFile").addEventListener("change", function(e){
     ocrBusy = false;
     ocrPhase = "";
     $("ocrButton").removeAttribute("aria-disabled");
-    if (loaded) URL.revokeObjectURL(loaded.url);
+    loadedList.forEach(function(loaded){ URL.revokeObjectURL(loaded.url); });
   });
 });
-
 function setBar(id, pts, max){
   var pct = Math.max(0, Math.min(100, pts / max * 100));
   $(id).style.width = pct + "%";
@@ -2416,16 +2783,9 @@ function renderEvolutions(sp, est, ivSum, currentTotal){
     var limitText = target.band
       ? "高さの範囲 " + fmt(target.band[0] * target.baseH, 2) + "〜" + fmt(target.band[1] * target.baseH, 2) + "m"
       : "XXL上限 " + fmt(target.k, 2) + "倍";
-    html += '<li>' +
+    html += '<li><div class="evo-row">' +
       '<span class="evo-arrow" aria-hidden="true">→</span>' +
-      '<span class="evo-main"><span class="evo-name">' + target.name + '</span>' +
-      '<span class="evo-sub" style="display:block">' + limitText + '</span>' +
-      '<span class="evo-sub" style="display:block">高さ約' +
-        fmt(evolved.heightRatio * target.baseH, 2) + 'm' +
-        (range ? ' <span class="evo-range">（誤差範囲 ' + fmtRange(range.hMin, range.hMax) + 'm）</span>' : '') + '</span>' +
-      '<span class="evo-sub" style="display:block">重さ約' +
-        fmt(evolved.weightRatio * target.baseW, 2) + 'kg' +
-        (range ? ' <span class="evo-range">（誤差範囲 ' + fmtRange(range.wMin, range.wMax) + 'kg）</span>' : '') + '</span></span>' +
+      '<span class="evo-main"><span class="evo-name">' + target.name + '</span></span>' +
       '<span class="evo-score"><span class="pts">約' + total.toLocaleString("ja-JP") + '点</span>' +
       (range ? '<span class="evo-range" style="display:block">' +
         rangeFloor(range.scoreRawMin).toLocaleString("ja-JP") + '-' +
@@ -2444,8 +2804,14 @@ function renderEvolutions(sp, est, ivSum, currentTotal){
           ' data-smin="' + range.scoreRawMin.toFixed(4) + '"' +
           ' data-smax="' + range.scoreRawMax.toFixed(4) + '"'
         : '') +
-      '>進化させてみる</button>' +
-      '</li>';
+      '>進化させてみる</button></div>' +
+      '<details class="fold evo-fold"><summary>進化後の高さ・重さ</summary>' +
+      '<div class="fold-body">' + limitText + '<br>高さ約' +
+        fmt(evolved.heightRatio * target.baseH, 2) + 'm' +
+        (range ? '（誤差範囲 ' + fmtRange(range.hMin, range.hMax) + 'm）' : '') +
+      '<br>重さ約' + fmt(evolved.weightRatio * target.baseW, 2) + 'kg' +
+        (range ? '（誤差範囲 ' + fmtRange(range.wMin, range.wMax) + 'kg）' : '') +
+      '</div></details></li>';
   });
   html += '</ul>';
   area.innerHTML = html;
