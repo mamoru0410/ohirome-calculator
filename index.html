@@ -78,6 +78,39 @@
     display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
     background:var(--teal);color:#fff;font-size:14px;font-weight:800;flex:none;
   }
+
+  /* スクリーンショット読み取り（ブラウザ内OCR） */
+  .ocr-box{
+    margin:0 0 18px;padding:14px;border:2px dashed var(--teal);border-radius:16px;
+    background:var(--teal-soft);
+  }
+  .ocr-title{font-size:15px;font-weight:800;margin:0 0 6px}
+  .ocr-note{font-size:12.5px;line-height:1.65;color:var(--sub);font-weight:500;margin:0}
+  .ocr-note a{color:var(--teal-dark);font-weight:700}
+  .ocr-button{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;
+    margin-top:12px;padding:10px 16px;border:none;border-radius:999px;cursor:pointer;
+    background:var(--teal);color:#fff;font:inherit;font-size:15px;font-weight:800;
+  }
+  .ocr-button:active{background:var(--teal-dark)}
+  .ocr-button[aria-disabled="true"]{opacity:.55;pointer-events:none}
+  .ocr-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .ocr-status{
+    display:none;margin-top:12px;padding:11px 13px;border-radius:12px;
+    background:var(--panel);border:1px solid var(--line);
+    font-size:13.5px;line-height:1.65;font-weight:700;white-space:pre-line;
+  }
+  .ocr-status.show{display:block}
+  .ocr-status.warn{border-color:var(--yellow);background:var(--yellow-soft)}
+  .ocr-choice{display:none;margin-top:12px}
+  .ocr-choice.show{display:block}
+  .ocr-choice p{margin:0 0 9px;font-size:13.5px;line-height:1.65;font-weight:700}
+  .ocr-choice-buttons{display:flex;flex-wrap:wrap;gap:8px}
+  .ocr-choice button{
+    min-height:46px;padding:9px 14px;border:2px solid var(--teal);border-radius:999px;
+    background:var(--panel);color:var(--teal-dark);font:inherit;font-size:14px;font-weight:800;cursor:pointer;
+  }
+  .ocr-choice button:active{background:var(--teal-soft)}
   .field{display:block;margin-bottom:16px}
   .field > span,.field > label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
   input[type="text"],input[type="number"]{
@@ -122,8 +155,11 @@
     background:var(--yellow-soft);border:2px solid var(--yellow);line-height:1.55;
   }
   .evo-up.show{display:block}
+  .evo-up-category + .evo-up-category{margin-top:10px}
   .evo-up-title{font-size:15px;font-weight:800;color:var(--ink)}
   .evo-up-title .up-mark{color:var(--teal-dark)}
+  .evo-up-title .down-mark{color:var(--coral)}
+  .evo-up-title .flat-mark{color:var(--sub)}
   .evo-up-detail{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-top:1px}
   .evo-up-detail b{color:var(--ink);font-weight:800}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -196,6 +232,14 @@
   .gauge-fill{height:100%;border-radius:99px;background:var(--yellow);width:0%;transition:width .35s ease}
   .gauge-note{font-size:12.5px;font-weight:700;opacity:.92;margin-top:7px;position:relative;z-index:1}
   .score-sub{font-size:13px;font-weight:700;opacity:.95;margin-top:3px;position:relative;z-index:1;line-height:1.6}
+  .copy-range{
+    margin-top:9px;min-height:38px;padding:8px 14px;font:inherit;font-size:13px;font-weight:800;
+    color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);
+    border-radius:999px;cursor:pointer;position:relative;z-index:1;font-variant-numeric:tabular-nums;
+  }
+  .copy-range[hidden]{display:none}
+  .copy-range:active{background:rgba(255,255,255,.3)}
+  .copy-range:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
   .result-body{padding:18px 20px 20px}
   .breakdown{list-style:none;margin:0;padding:0}
   .breakdown li{padding:9px 0;border-bottom:1px dashed var(--line)}
@@ -281,6 +325,17 @@
     <section class="panel" aria-labelledby="input-h">
       <h2 id="input-h"><span class="num">1</span>ポケモンを入力</h2>
 
+
+      <div class="ocr-box">
+        <p class="ocr-title">スクショから入力</p>
+        <p class="ocr-note">ポケモンGOの鑑定画面スクリーンショットを選ぶと、名前・重さ・高さ・個体値を読み取ります。画像はこの端末の中だけで処理され、送信されません。初回だけ、読み取り機能（約9MB）を自動でダウンロードします。2回目以降は保存された機能を使うため、通常は再ダウンロードされません。</p>
+        <label class="ocr-button" id="ocrButton" for="ocrFile">鑑定画面のスクショを選ぶ</label>
+        <input class="ocr-file" type="file" id="ocrFile" accept="image/*">
+        <div class="ocr-status" id="ocrStatus" role="status" aria-live="polite"></div>
+        <div class="ocr-choice" id="ocrChoice"></div>
+        <p class="ocr-note" style="margin-top:10px">読み取りには <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>（Apache-2.0）を使います。読み取った値は必ず確認してください。</p>
+      </div>
+
       <!-- 候補ボタンは label の外に置く。label の中にあると、iOSで候補を
            タップしたときにフォーカスが名前欄へ引き戻され、重さ欄へ送れない -->
       <div class="field">
@@ -361,6 +416,7 @@
         <div class="gauge" aria-hidden="true"><div class="gauge-fill" id="gaugeFill"></div></div>
         <div class="gauge-note" id="gaugeNote"></div>
         <div class="score-sub" id="scoreSub"></div>
+        <button type="button" class="copy-range" id="copyRangeBtn" hidden aria-live="polite"></button>
       </div>
       <div class="result-body">
         <ul class="breakdown">
@@ -398,19 +454,19 @@
     </section>
   </div>
 
-  <!-- 大親友との交換 -->
-  <section class="panel trade-panel" aria-labelledby="trade-h">
-    <h2 id="trade-h"><span class="num">2</span>大親友と交換すると？</h2>
-    <div id="tradeArea"></div>
-    <p class="note">大親友との交換では、各個体値が<strong>5〜15</strong>で振り直されます（5/5/5以上が確定）。合計は15〜45で、平均は30です。高さ・重さは変わらないので、ポイントの増減は個体値の合計だけで決まります。45/45を引く確率は1/1331（約0.08%）です。交換した個体は相手のものになるため、同種同士の交換などを想定した計算です。</p>
-  </section>
-
   <!-- 進化比較 -->
   <section class="panel evo-panel" aria-labelledby="evo-h">
-    <h2 id="evo-h"><span class="num">3</span>進化するとどうなる？</h2>
+    <h2 id="evo-h"><span class="num">2</span>進化するとどうなる？</h2>
     <div id="evoArea"></div>
     <p class="note">XXL個体は、進化先のXXL範囲（1.5倍〜k倍）の中で<strong>同じ位置</strong>になるよう高さが換算されます。たとえば上限1.75倍の種族でほぼ最大の個体は、上限1.55倍の種族に進化してもほぼ最大のままです。XXLでない個体は、高さ・重さの倍率がそのまま引き継がれます。バケッチャ／パンプジンは同じサイズ種同士で比べます。比較には補正後の推定値を使っています。</p>
     <p class="note"><strong>誤差範囲</strong>は、進化前の表示の四捨五入（小数第2位までなら±0.005）の中で本当の高さ・重さが動きうる幅を、進化後の高さ・重さ・ポイントに換算したものです。進化先の図鑑の重さが大きいほど、重さの範囲は広がります。「進化させてみる」を押した後も、この範囲を引き継いで表示します。</p>
+  </section>
+
+  <!-- 大親友との交換 -->
+  <section class="panel trade-panel" aria-labelledby="trade-h">
+    <h2 id="trade-h"><span class="num">3</span>大親友と交換すると？</h2>
+    <div id="tradeArea"></div>
+    <p class="note">大親友との交換では、各個体値が<strong>5〜15</strong>で振り直されます（5/5/5以上が確定）。合計は15〜45で、平均は30です。高さ・重さは変わらないので、ポイントの増減は個体値の合計だけで決まります。45/45を引く確率は1/1331（約0.08%）です。交換した個体は相手のものになるため、同種同士の交換などを想定した計算です。</p>
   </section>
 
   <details class="formula">
@@ -438,7 +494,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "1.4";
+var APP_VERSION = "1.8";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -773,14 +829,74 @@ function fmtRange(lo, hi){
   var width = hi - lo;
   var digits = width < 0.001 ? 4 : width < 0.01 ? 3 : 2;
   if (lo >= 100 && width >= 0.1) digits = 1;
-  return fmt(lo, digits) + "〜" + fmt(hi, digits);
+  return fmt(lo, digits) + "-" + fmt(hi, digits);
 }
+/* ありうる範囲を、ポケモンGOのニックネームへそのまま貼れる
+   「1126-1133」の形（カンマなし）でコピーできるようにする */
+var currentRangeCopyText = "";
+var copyRangeResetTimer = null;
+function setCopyRange(min, max){
+  currentRangeCopyText = min + "-" + max;
+  var btn = $("copyRangeBtn");
+  btn.hidden = false;
+  btn.textContent = currentRangeCopyText + " をコピー";
+  btn.setAttribute("aria-label", "ニックネーム用に " + currentRangeCopyText + " をコピー");
+  if (copyRangeResetTimer) clearTimeout(copyRangeResetTimer);
+  copyRangeResetTimer = null;
+}
+function clearCopyRange(){
+  currentRangeCopyText = "";
+  var btn = $("copyRangeBtn");
+  btn.hidden = true;
+  btn.textContent = "";
+  btn.removeAttribute("aria-label");
+  if (copyRangeResetTimer) clearTimeout(copyRangeResetTimer);
+  copyRangeResetTimer = null;
+}
+function fallbackCopyText(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.setAttribute("readonly", "");
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  ta.style.pointerEvents = "none";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+$("copyRangeBtn").addEventListener("click", function(){
+  if (!currentRangeCopyText) return;
+  var text = currentRangeCopyText;
+  var btn = $("copyRangeBtn");
+  function done(ok){
+    if (currentRangeCopyText !== text) return;
+    btn.textContent = ok ? text + " をコピーしました" : "コピーできませんでした";
+    if (copyRangeResetTimer) clearTimeout(copyRangeResetTimer);
+    copyRangeResetTimer = setTimeout(function(){
+      if (currentRangeCopyText === text) btn.textContent = text + " をコピー";
+      copyRangeResetTimer = null;
+    }, 1800);
+  }
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(
+      function(){ done(true); },
+      function(){ done(fallbackCopyText(text)); }
+    );
+  } else {
+    done(fallbackCopyText(text));
+  }
+});
 /* ポイントの「ありうる範囲」は外側に丸めて表示する
    （下限は切り捨て、上限は切り上げ）。
    ゲーム側では最終ポイントが整数に丸められるため、生の上限が
    1104.7点なら実際の1105点もありうる。両端とも切り捨てると
    ありうる点数が範囲の外に見えてしまう
-   （例：ズルッグで「1,097〜1,104点」と出たのに実際は1105点）。
+   （例：ズルッグで「1,097-1,104点」と出たのに実際は1105点）。
    浮動小数点の誤差でちょうど整数の端が1点広がらないよう、
    ごく小さい値を足し引きしてから丸める。 */
 function rangeFloor(x){ return Math.floor(x + 1e-9); }
@@ -1021,6 +1137,8 @@ function focusIVSection(){
 
 function selectSpecies(sp){
   selectedSpecies = sp;
+  var ocrChoice = $("ocrChoice");
+  if (ocrChoice){ ocrChoice.className = "ocr-choice"; ocrChoice.innerHTML = ""; }
   evolvedPrediction = null;
   searchInput.value = sp ? sp.name : "";
   hideCandidates();
@@ -1251,7 +1369,431 @@ $("resetBtn").addEventListener("click", function(){
   ivs = [0, 0, 0];
   renderIVs();
   hideCandidates();
+  $("ocrStatus").className = "ocr-status";
+  $("ocrStatus").textContent = "";
+  $("ocrChoice").className = "ocr-choice";
+  $("ocrChoice").innerHTML = "";
+  $("ocrFile").value = "";
   update();
+});
+
+
+/* ============================================================
+   スクリーンショット読み取り（ブラウザ内OCR）
+   ・画像はサーバーへ送らず、この端末のブラウザ内だけで処理する。
+   ・OCR機能は、画像読み取りを初めて使うときだけCDNから読み込む。
+     手入力だけの利用者にはダウンロードさせない。
+   ・名前はニックネーム欄ではなく、下部の鑑定文「この○○は／を…」から読む。
+   ・地方違い・同名フォルムは姿から自動判定せず、候補から選んでもらう。
+   ・タグや鑑定表示で重さ・高さが隠れている場合は推測せず空欄にする。
+   ============================================================ */
+var ocrWorkerPromise = null;
+var ocrBusy = false;
+var ocrPhase = "";
+
+function setOcrStatus(message, warn){
+  var el = $("ocrStatus");
+  el.textContent = message || "";
+  el.className = "ocr-status" + (message ? " show" : "") + (warn ? " warn" : "");
+}
+
+function loadOcrScript(){
+  if (window.Tesseract) return Promise.resolve();
+  return new Promise(function(resolve, reject){
+    var script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";
+    script.async = true;
+    script.onload = function(){ resolve(); };
+    script.onerror = function(){ reject(new Error("OCR機能をダウンロードできませんでした。通信環境を確認してください。")); };
+    document.head.appendChild(script);
+  });
+}
+
+function getOcrWorker(){
+  if (!ocrWorkerPromise){
+    ocrWorkerPromise = loadOcrScript().then(function(){
+      return Tesseract.createWorker(["jpn", "eng"], 1, {
+        workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js",
+        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0",
+        logger: function(m){
+          if (!ocrBusy) return;
+          var pct = typeof m.progress === "number" ? Math.round(m.progress * 100) : null;
+          if (m.status === "loading tesseract core" || m.status === "initializing tesseract"){
+            setOcrStatus("初回の準備をしています。読み取り機能をダウンロード中です…" + (pct !== null ? " " + pct + "%" : ""));
+          } else if (m.status === "loading language traineddata"){
+            setOcrStatus("初回の準備をしています。日本語・数字の読み取りデータをダウンロード中です…" + (pct !== null ? " " + pct + "%" : ""));
+          } else if (m.status === "recognizing text" && ocrPhase){
+            setOcrStatus(ocrPhase + "を読み取っています…" + (pct !== null ? " " + pct + "%" : ""));
+          }
+        }
+      });
+    }).catch(function(err){
+      ocrWorkerPromise = null;
+      throw err;
+    });
+  }
+  return ocrWorkerPromise;
+}
+
+function loadScreenshotImage(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){ resolve({ img: img, url: url }); };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      reject(new Error("画像を開けませんでした。別のスクリーンショットを選んでください。"));
+    };
+    img.src = url;
+  });
+}
+
+/* 指定範囲を切り取り、濃い文字だけを黒くした白黒画像にする。
+   ゲーム画面の文字は濃い青緑、背景は白〜薄い青なので、
+   明るさで分けるとOCRが読みやすくなる。 */
+function makeOcrCanvas(img, x0, y0, x1, y1, scale){
+  var sx = Math.max(0, Math.floor(x0));
+  var sy = Math.max(0, Math.floor(y0));
+  var sw = Math.min(img.naturalWidth - sx, Math.ceil(x1 - x0));
+  var sh = Math.min(img.naturalHeight - sy, Math.ceil(y1 - y0));
+  if (sw <= 0 || sh <= 0) throw new Error("スクリーンショットの範囲を読み取れませんでした。");
+  var border = 24;
+  var canvas = document.createElement("canvas");
+  canvas.width = Math.round(sw * scale) + border * 2;
+  canvas.height = Math.round(sh * scale) + border * 2;
+  var ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, sx, sy, sw, sh, border, border, Math.round(sw * scale), Math.round(sh * scale));
+  var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  var data = imageData.data;
+  for (var i = 0; i < data.length; i += 4){
+    var lum = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+    var v = lum < 145 ? 0 : 255;
+    data[i] = v; data[i + 1] = v; data[i + 2] = v; data[i + 3] = 255;
+  }
+  ctx.putImageData(imageData, 0, 0);
+  return canvas;
+}
+
+function recognizeOcrRegion(worker, img, box, pageSegMode, whitelist, phase){
+  ocrPhase = phase;
+  setOcrStatus(phase + "を読み取っています…");
+  return worker.setParameters({
+    tessedit_pageseg_mode: String(pageSegMode),
+    tessedit_char_whitelist: whitelist || "",
+    preserve_interword_spaces: "1"
+  }).then(function(){
+    var canvas = makeOcrCanvas(img, box[0], box[1], box[2], box[3], box[4] || 1.5);
+    return worker.recognize(canvas);
+  }).then(function(result){
+    return (result && result.data && result.data.text) || "";
+  });
+}
+
+function normalizeOcrText(text){
+  var s = String(text || "");
+  s = s.replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(c){
+    return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+  });
+  /* ひらがなで読めた名前も、カタカナの種族名と比べられるようにする */
+  s = s.replace(/[ぁ-ん]/g, function(c){
+    return String.fromCharCode(c.charCodeAt(0) + 0x60);
+  });
+  return s.replace(/[\s　]/g, "");
+}
+
+function baseSpeciesName(sp){
+  return sp.name.replace(/（.*）$/, "");
+}
+
+function editDistance(a, b){
+  var prev = [];
+  var i, j;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++){
+    var cur = [i];
+    for (j = 1; j <= b.length; j++){
+      cur[j] = Math.min(
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)
+      );
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/* 鑑定文から種族名を探す。完全一致を優先し、誤読が疑われる場合だけ
+   1文字程度の違いまで許す。同名フォルムはすべて候補として返す。 */
+function findSpeciesFromOcr(text){
+  var s = normalizeOcrText(text);
+  var pos = s.indexOf("コノ");
+  var tail = pos >= 0 ? s.slice(pos + 2) : s;
+  var bases = {};
+  SPECIES.forEach(function(sp){
+    var base = normalizeOcrText(baseSpeciesName(sp));
+    if (!bases[base]) bases[base] = [];
+    bases[base].push(sp);
+  });
+  var names = Object.keys(bases).sort(function(a, b){ return b.length - a.length; });
+  var i, name;
+  for (i = 0; i < names.length; i++){
+    name = names[i];
+    if (tail.indexOf(name) === 0){
+      return { baseName: baseSpeciesName(bases[name][0]), species: bases[name], exact: true };
+    }
+  }
+  /* 「この」が誤読された場合に備え、文中の完全一致も探す */
+  for (i = 0; i < names.length; i++){
+    name = names[i];
+    if (name.length >= 3 && s.indexOf(name) >= 0){
+      return { baseName: baseSpeciesName(bases[name][0]), species: bases[name], exact: true };
+    }
+  }
+  var best = null;
+  names.forEach(function(candidate){
+    if (candidate.length < 2 || candidate.length > 9) return;
+    var read = tail.slice(0, candidate.length);
+    if (read.length < candidate.length) return;
+    var dist = editDistance(read, candidate);
+    var allowed = candidate.length >= 6 ? 2 : 1;
+    if (dist > allowed) return;
+    if (!best || dist < best.dist || (dist === best.dist && candidate.length > best.name.length)){
+      best = { name: candidate, dist: dist, tied: [candidate] };
+    } else if (dist === best.dist && candidate.length === best.name.length){
+      best.tied.push(candidate);
+    }
+  });
+  if (!best) return null;
+  var species = [];
+  best.tied.forEach(function(tiedName){
+    species = species.concat(bases[tiedName]);
+  });
+  return { baseName: baseSpeciesName(species[0]), species: species, exact: false };
+}
+
+function parseOcrMeasure(text, unit, maxValue){
+  var s = normalizeOcrText(text).toLowerCase()
+    .replace(/,/g, ".")
+    .replace(/ｋ/g, "k").replace(/ｇ/g, "g").replace(/ｍ/g, "m");
+  /* ゲーム画面では末尾の0が省略され、「7.3kg」「0.5m」「7kg」のように
+     表示されることがある。小数第1位まで・整数表示も受け付ける。 */
+  var pattern = unit === "kg"
+    ? /(\d{1,4})(?:\.(\d{1,2}))?\s*kg/g
+    : /(\d{1,3})(?:\.(\d{1,2}))?\s*m/g;
+  var match;
+  while ((match = pattern.exec(s)) !== null){
+    /* 「07kg」のように先頭が隠れた断片を、整数表示と誤認しない */
+    var before = match.index > 0 ? s.charAt(match.index - 1) : "";
+    if (/[0-9.]/.test(before)) continue;
+    if (match[1].length > 1 && match[1].charAt(0) === "0") continue;
+    var value = parseFloat(match[1] + "." + (match[2] || "0"));
+    if (value > 0 && value <= maxValue){
+      return value.toFixed(2);
+    }
+  }
+  return "";
+}
+
+/* 個体値バーは文字ではないので、オレンジ／赤の長さを測る。
+   鑑定パネルは画面下部にあり、バーの位置は画面幅を基準に決まる。 */
+function detectIvsFromScreenshot(img){
+  var W = img.naturalWidth;
+  var H = img.naturalHeight;
+  if (!W || !H || H < W) return null;
+  var scale = Math.min(1, 900 / W);
+  var canvas = document.createElement("canvas");
+  canvas.width = Math.round(W * scale);
+  canvas.height = Math.round(H * scale);
+  var ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  var rowOffsetsFromBottom = [0.576, 0.484, 0.392];
+  var segmentStarts = [0.119, 0.236, 0.352];
+  var segmentWidth = 0.1115;
+  var result = [];
+
+  for (var row = 0; row < 3; row++){
+    var cy = Math.round((H - rowOffsetsFromBottom[row] * W) * scale);
+    var totalUnits = 0;
+    var coverageTotal = 0;
+    for (var seg = 0; seg < 3; seg++){
+      var x0 = Math.round(segmentStarts[seg] * W * scale);
+      var x1 = Math.round((segmentStarts[seg] + segmentWidth) * W * scale);
+      var filled = 0;
+      var track = 0;
+      var samples = 0;
+      for (var dy = -2; dy <= 2; dy++){
+        var y = cy + dy;
+        if (y < 0 || y >= canvas.height) continue;
+        for (var x = x0; x < x1; x++){
+          var idx = (y * canvas.width + x) * 4;
+          var r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          var orange = r > 205 && g > 105 && g < 210 && b < 120 && r - g > 40;
+          /* 15のバーは薄い赤（例：RGB 225,126,131）なので、
+             濃い赤だけを想定すると読み落とす */
+          var red = r > 190 && g > 85 && g < 165 && b > 85 && b < 175 && r - g > 65 && r - b > 60;
+          var gray = Math.abs(r - g) < 10 && Math.abs(g - b) < 12 && r > 200 && r < 242;
+          samples++;
+          if (orange || red) filled++;
+          if (gray) track++;
+        }
+      }
+      var classified = filled + track;
+      if (!samples || classified / samples < 0.55) return null;
+      coverageTotal += classified / samples;
+      totalUnits += (filled / classified) * 5;
+    }
+    if (coverageTotal / 3 < 0.7) return null;
+    result.push(Math.max(0, Math.min(15, Math.round(totalUnits))));
+  }
+  return result;
+}
+
+function showOcrSpeciesChoice(found){
+  var box = $("ocrChoice");
+  box.innerHTML = "";
+  var p = document.createElement("p");
+  p.textContent = "「" + found.baseName + "」には地方違い・フォルム違いがあります。画像だけでは誤判定の可能性があるため、姿を自動では決めません。該当するものを選んでください。";
+  box.appendChild(p);
+  var buttons = document.createElement("div");
+  buttons.className = "ocr-choice-buttons";
+  found.species.forEach(function(sp){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = sp.name;
+    btn.addEventListener("click", function(){
+      selectSpecies(sp);
+      setOcrStatus("「" + sp.name + "」を選択しました。重さ・高さ・個体値が正しいか確認してください。", false);
+    });
+    buttons.appendChild(btn);
+  });
+  box.appendChild(buttons);
+  box.className = "ocr-choice show";
+}
+
+function applyOcrResult(found, weight, height, detectedIvs){
+  selectedSpecies = null;
+  evolvedPrediction = null;
+  searchInput.value = found ? found.baseName : "";
+  hideCandidates();
+  $("weight").value = weight || "";
+  $("height").value = height || "";
+  ivs = detectedIvs || [0, 0, 0];
+  renderIVs();
+
+  var lines = [];
+  var warnings = [];
+  if (found){
+    lines.push("名前：" + found.baseName + (found.exact ? "" : "（誤読の可能性があるため確認してください）"));
+    if (found.species.length === 1){
+      selectedSpecies = found.species[0];
+      searchInput.value = selectedSpecies.name;
+    }
+  } else {
+    warnings.push("名前を読み取れませんでした。名前だけ手入力してください。");
+  }
+  lines.push("重さ：" + (weight ? weight + "kg" : "読み取れませんでした"));
+  lines.push("高さ：" + (height ? height + "m" : "読み取れませんでした"));
+  if (!weight || !height){
+    warnings.push("タグや鑑定表示で隠れている場合は、タグを外して撮り直すか、見えない部分を手入力してください。隠れた数字は推測していません。");
+  }
+  if (detectedIvs){
+    lines.push("個体値：" + detectedIvs.join(" / "));
+  } else {
+    warnings.push("個体値バーを読み取れませんでした。個体値を手入力してください。");
+  }
+  if (found && found.species.length > 1){
+    showOcrSpeciesChoice(found);
+  } else {
+    $("ocrChoice").className = "ocr-choice";
+    $("ocrChoice").innerHTML = "";
+  }
+  update();
+  setOcrStatus(
+    "読み取り結果\n" + lines.join("\n") +
+    (warnings.length ? "\n" + warnings.join("\n") : "") +
+    "\n値が正しいか確認してください。",
+    warnings.length > 0 || (found && !found.exact)
+  );
+}
+
+$("ocrFile").addEventListener("change", function(e){
+  var file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file || ocrBusy) return;
+  ocrBusy = true;
+  $("ocrButton").setAttribute("aria-disabled", "true");
+  $("ocrChoice").className = "ocr-choice";
+  $("ocrChoice").innerHTML = "";
+  setOcrStatus("スクリーンショットを開いています…");
+
+  var loaded = null;
+  loadScreenshotImage(file).then(function(result){
+    loaded = result;
+    setOcrStatus("読み取り機能を準備しています。初回だけダウンロードに少し時間がかかります…");
+    return getOcrWorker();
+  }).then(function(worker){
+    var img = loaded.img;
+    var W = img.naturalWidth;
+    var H = img.naturalHeight;
+    if (!W || !H || H < W){
+      throw new Error("縦向きの鑑定画面スクリーンショットを選んでください。");
+    }
+    var detectedIvs = detectIvsFromScreenshot(img);
+    var nameBox = [W * 0.03, H - W * 0.248, W * 0.97, H - W * 0.188, 1.35];
+    /* タグがあると重さ・高さの行が下へずれるため、2つの高さの帯を順に試す。
+       数字と単位がそろった形で読めた場合だけ採用し、隠れた数字は推測しない。 */
+    function recognizeMeasure(x0, x1, whitelist, unit, maxValue, phase){
+      var bands = [[0.530, 0.558], [0.575, 0.603]];
+      function attempt(index){
+        if (index >= bands.length) return Promise.resolve("");
+        var box = [W * x0, H * bands[index][0], W * x1, H * bands[index][1], 2];
+        return recognizeOcrRegion(worker, img, box, 7, whitelist, phase).then(function(text){
+          var value = parseOcrMeasure(text, unit, maxValue);
+          return value || attempt(index + 1);
+        });
+      }
+      return attempt(0);
+    }
+    return recognizeOcrRegion(worker, img, nameBox, 7, "", "名前")
+      .then(function(nameText){
+        var found = findSpeciesFromOcr(nameText);
+        if (found) return found;
+        return recognizeOcrRegion(worker, img, nameBox, 6, "", "名前").then(findSpeciesFromOcr);
+      })
+      .then(function(found){
+        return recognizeMeasure(0.035, 0.375, "0123456789.kg", "kg", 2000, "重さ")
+          .then(function(weight){
+            return recognizeMeasure(0.625, 0.965, "0123456789.m", "m", 100, "高さ")
+              .then(function(height){
+                return {
+                  found: found,
+                  weight: weight,
+                  height: height,
+                  detectedIvs: detectedIvs
+                };
+              });
+          });
+      });
+  }).then(function(result){
+    applyOcrResult(result.found, result.weight, result.height, result.detectedIvs);
+  }).catch(function(err){
+    setOcrStatus(
+      (err && err.message ? err.message : "読み取りに失敗しました。") +
+      "\n手入力はそのまま使えます。通信環境やスクリーンショットの画面を確認して、もう一度試してください。",
+      true
+    );
+  }).then(function(){
+    ocrBusy = false;
+    ocrPhase = "";
+    $("ocrButton").removeAttribute("aria-disabled");
+    if (loaded) URL.revokeObjectURL(loaded.url);
+  });
 });
 
 function setBar(id, pts, max){
@@ -1265,6 +1807,7 @@ function clearResult(message){
   $("gaugeFill").style.width = "0%";
   $("gaugeNote").textContent = message;
   $("scoreSub").textContent = "";
+  clearCopyRange();
   ["heightPts","weightPts","ivPts","bonusPts"].forEach(function(id){ $(id).textContent = "—"; });
   ["heightBar","weightBar","ivBar","bonusBar"].forEach(function(id){ $(id).style.width = "0%"; });
   ["heightDetail","weightDetail","ivDetail","bonusDetail"].forEach(function(id){ $(id).textContent = ""; });
@@ -1272,14 +1815,16 @@ function clearResult(message){
   $("evoArea").innerHTML = '<p class="evo-empty">名前・重さ・高さがそろうと、進化後のポイントと比較できます。</p>';
 }
 
-/* 選んだ種族から進化して到達できる全段階のうち、XXL上限倍率kが
-   選んだ種族より下がる進化先を集める。kが下がる進化ではポイントが
-   上がりうる（上限ぴったりの個体など、上がらない場合もある）ので、
-   名前を選んだ時点でチップの直下に案内を出す。分岐進化では
-   kが下がる枝だけを挙げ、中間の段階で下がらなくても最終段階で
-   下がる場合はその最終段階を挙げる。 */
-function evolutionUpTargets(sp){
-  var targets = [];
+/* 選んだ種族から進化して到達できる全段階について、XXL上限倍率kの
+   変化からポイントの上がり下がりの見込みを分ける。
+   ・kが下がる進化：ポイントUPの可能性あり
+   ・kが上がる進化：ポイントDOWNの可能性あり
+   ・kが同じ進化：ポイントは変わらない見込み
+   名前を選んだ時点でチップの直下に案内を出す。分岐進化や多段階進化では、
+   到達できる進化先をそれぞれ分類する。バケッチャ（ギガだましゅ）は
+   kが同じでも高さ範囲の下限が上がるため、UPの可能性ありとして扱う。 */
+function evolutionHintTargets(sp){
+  var groups = { up: [], down: [], flat: [] };
   var seen = {};
   function walk(from){
     from.evolves.forEach(function(i){
@@ -1287,52 +1832,67 @@ function evolutionUpTargets(sp){
       seen[i] = true;
       var target = SPECIES[i];
       if (!target) return;
-      if (target.k < sp.k - 1e-9) targets.push(target);
+      var category = "flat";
+      if (sp.band && target.band && target.band[0] > sp.band[0] + 1e-9 && target.k <= sp.k + 1e-9){
+        category = "up";
+      } else if (target.k < sp.k - 1e-9){
+        category = "up";
+      } else if (target.k > sp.k + 1e-9){
+        category = "down";
+      }
+      groups[category].push(target);
       walk(target);
     });
   }
   walk(sp);
-  return targets;
+  return groups;
 }
 
 function renderEvoUpHint(sp){
   var el = $("evoUpHint");
   var html = "";
   if (sp){
-    var targets = evolutionUpTargets(sp);
-    if (targets.length){
+    var groupedTargets = evolutionHintTargets(sp);
+    var reachableCount = groupedTargets.up.length + groupedTargets.down.length + groupedTargets.flat.length;
+    var categories = [
+      { key: "up", mark: "▲", markClass: "up-mark", title: "進化でポイントUPの可能性あり" },
+      { key: "down", mark: "▼", markClass: "down-mark", title: "進化でポイントDOWNの可能性あり" },
+      { key: "flat", mark: "＝", markClass: "flat-mark", title: "進化してもポイントは変わらない見込み" }
+    ];
+    var categoryHtml = [];
+    categories.forEach(function(category){
+      var targets = groupedTargets[category.key];
+      if (!targets.length) return;
       /* 上限倍率ごとにまとめて「カミッチュ・カミツオロチ：1.75倍 → 1.55倍」
-         のように1行で出す。イーブイのように進化先が多く全て下がる場合は
+         のように出す。イーブイのように進化先が多く全て同じ分類の場合は
          名前を並べず「進化先すべて（8種）」とまとめる */
       var groups = [];
       targets.forEach(function(target){
+        var groupKey = target.band ? target.band.join("/") : String(target.k);
         var group = null;
-        groups.forEach(function(g){ if (g.k === target.k) group = g; });
-        if (!group){ group = { k: target.k, names: [] }; groups.push(group); }
+        groups.forEach(function(g){ if (g.key === groupKey) group = g; });
+        if (!group){ group = { key: groupKey, k: target.k, band: target.band, names: [] }; groups.push(group); }
         group.names.push(target.name);
       });
-      var reachableCount = 0;
-      var seen = {};
-      (function count(from){
-        from.evolves.forEach(function(i){
-          if (seen[i] || !SPECIES[i]) return;
-          seen[i] = true;
-          reachableCount++;
-          count(SPECIES[i]);
-        });
-      })(sp);
       var details = groups.map(function(group){
         var names = (group.names.length > 3 && groups.length === 1 && targets.length === reachableCount)
           ? "進化先すべて（" + group.names.length + "種）"
           : group.names.join("・");
-        /* バケッチャ／パンプジンはXXL判定ではなくサイズ種の高さ範囲なので言い方を変える */
-        return "<b>" + names + "</b>：" + (sp.band ? "高さの上限 " : "XXL上限 ") +
+        if (sp.band && group.band){
+          return "<b>" + names + "</b>：高さの範囲 " +
+            fmt(sp.band[0], 2) + "-" + fmt(sp.band[1], 2) + "倍 → " +
+            fmt(group.band[0], 2) + "-" + fmt(group.band[1], 2) + "倍";
+        }
+        return "<b>" + names + "</b>：XXL上限 " +
           fmt(sp.k, 2) + "倍 → " + fmt(group.k, 2) + "倍";
       });
-      html = '<span class="evo-up-title"><span class="up-mark" aria-hidden="true">▲</span> ' +
-        "進化でポイントUPの可能性あり</span>" +
-        '<span class="evo-up-detail">' + details.join("<br>") + "</span>";
-    }
+      categoryHtml.push(
+        '<div class="evo-up-category"><span class="evo-up-title"><span class="' + category.markClass +
+        '" aria-hidden="true">' + category.mark + '</span> ' + category.title + '</span>' +
+        '<span class="evo-up-detail">' + details.join("<br>") + "</span></div>"
+      );
+    });
+    html = categoryHtml.join("");
   }
   /* 入力のたびに update() が走るので、内容が変わったときだけ書き換える */
   if (el.innerHTML !== html) el.innerHTML = html;
@@ -1464,9 +2024,10 @@ function update(){
   $("gaugeNote").textContent = "上限の目安 " + MAX_SCORE.toLocaleString("ja-JP") + "点 に対して " +
     Math.round(total / MAX_SCORE * 100) + "%";
   $("scoreSub").textContent = pred
-    ? "進化予測のありうる範囲 " + range.min.toLocaleString("ja-JP") + "〜" + range.max.toLocaleString("ja-JP") + "点"
+    ? "進化予測のありうる範囲 " + range.min.toLocaleString("ja-JP") + "-" + range.max.toLocaleString("ja-JP") + "点"
     : (est.corrected ? "表示値そのままだと約" + naive.total.toLocaleString("ja-JP") + "点 ／ " : "") +
-      "ありうる範囲 " + range.min.toLocaleString("ja-JP") + "〜" + range.max.toLocaleString("ja-JP") + "点";
+      "ありうる範囲 " + range.min.toLocaleString("ja-JP") + "-" + range.max.toLocaleString("ja-JP") + "点";
+  setCopyRange(range.min, range.max);
 
   $("heightPts").textContent = Math.round(heightPts).toLocaleString("ja-JP");
   $("weightPts").textContent = Math.round(weightPts).toLocaleString("ja-JP");
@@ -1649,7 +2210,7 @@ function renderEvolutions(sp, est, ivSum, currentTotal){
         (range ? ' <span class="evo-range">（誤差範囲 ' + fmtRange(range.wMin, range.wMax) + 'kg）</span>' : '') + '</span></span>' +
       '<span class="evo-score"><span class="pts">約' + total.toLocaleString("ja-JP") + '点</span>' +
       (range ? '<span class="evo-range" style="display:block">' +
-        rangeFloor(range.scoreRawMin).toLocaleString("ja-JP") + '〜' +
+        rangeFloor(range.scoreRawMin).toLocaleString("ja-JP") + '-' +
         rangeCeil(range.scoreRawMax).toLocaleString("ja-JP") + '点</span>' : '') +
       '<span class="evo-diff ' + diffClass + '" style="display:block">' + diffText + '</span></span>' +
       '<button type="button" class="evo-btn" data-evolve="' + target.index + '"' +
