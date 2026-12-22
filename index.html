@@ -109,6 +109,14 @@
   }
   @keyframes ocr-spin{to{transform:rotate(360deg)}}
   .ocr-status.warn{border-color:var(--yellow);background:var(--yellow-soft)}
+  .ocr-result-button{
+    display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;
+    margin-top:10px;padding:10px 16px;border:none;border-radius:999px;cursor:pointer;
+    background:var(--teal-dark);color:#fff;font:inherit;font-size:15px;font-weight:800;
+  }
+  .ocr-result-button:active{opacity:.85}
+  .ocr-result-button[hidden]{display:none}
+  .result-panel{scroll-margin-top:12px}
   .ocr-choice{display:none;margin-top:12px}
   .ocr-choice.show{display:block}
   .ocr-choice p{margin:0 0 9px;font-size:13.5px;line-height:1.65;font-weight:700}
@@ -369,6 +377,7 @@
         <label class="ocr-button" id="ocrButton" for="ocrFile">スクショを選ぶ（1〜2枚）</label>
         <input class="ocr-file" type="file" id="ocrFile" accept="image/*" multiple>
         <div class="ocr-status" id="ocrStatus" role="status" aria-live="polite"></div>
+        <button type="button" class="ocr-result-button" id="ocrResultBtn" hidden>結果を見る</button>
         <div class="ocr-choice" id="ocrChoice"></div>
         <details class="fold">
           <summary>読み取りについて</summary>
@@ -449,7 +458,7 @@
     </section>
 
     <!-- 結果 -->
-    <section class="panel result-panel" aria-labelledby="result-h">
+    <section class="panel result-panel" id="resultPanel" aria-labelledby="result-h">
       <div class="result-top">
         <div class="result-label" id="result-h">おひろめポイント（推定）</div>
         <div class="score-row">
@@ -669,7 +678,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "3.7";
+var APP_VERSION = "3.8";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -1306,6 +1315,16 @@ function scoreRange(sp, est, ivSum){
 var searchInput = $("speciesSearch");
 var candBox = $("candidates");
 var selectedSpecies = null;
+/* スクショで重さ・高さ・個体値がすべて読めたときだけ
+   「結果を見る」ボタンを出すための印。名前が地方違いなどで
+   未選択の間は出さず、選んだ時点で出す。 */
+var ocrAllValuesRead = false;
+function refreshOcrResultButton(){
+  var btn = $("ocrResultBtn");
+  if (!btn) return;
+  btn.hidden = !(ocrAllValuesRead && selectedSpecies &&
+    $("weight").value !== "" && $("height").value !== "");
+}
 /* 「進化させてみる」で入れた予測値と、その誤差範囲。
    入力欄の値が予測の中央値と一致している間だけ有効で、
    手で書き換えたり選び直したりすると解除される。 */
@@ -1580,6 +1599,7 @@ function advanceFrom(id){
 
 $("resetBtn").addEventListener("click", function(){
   selectedSpecies = null;
+  ocrAllValuesRead = false;
   evolvedPrediction = null;
   searchInput.value = "";
   $("height").value = "";
@@ -1598,6 +1618,17 @@ $("resetBtn").addEventListener("click", function(){
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 });
 
+
+/* 「結果を見る」：結果パネルの先頭（おひろめポイント（推定））が
+   画面の一番上に来る位置までスクロールする */
+$("ocrResultBtn").addEventListener("click", function(){
+  var panel = $("resultPanel");
+  if (!panel) return;
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var top = panel.getBoundingClientRect().top + window.scrollY - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+});
 
 /* ============================================================
    スクリーンショット読み取り（ブラウザ内OCR）
@@ -2183,6 +2214,7 @@ function showOcrSpeciesChoice(found){
 
 function applyOcrResult(found, weight, height, detectedIvs, extraWarnings){
   selectedSpecies = null;
+  ocrAllValuesRead = !!(weight && height && detectedIvs);
   evolvedPrediction = null;
   searchInput.value = found ? found.baseName : "";
   hideCandidates();
@@ -2232,6 +2264,8 @@ $("ocrFile").addEventListener("change", function(e){
   e.target.value = "";
   if (!files.length || ocrBusy) return;
   ocrBusy = true;
+  ocrAllValuesRead = false;
+  refreshOcrResultButton();
   $("ocrButton").setAttribute("aria-disabled", "true");
   $("ocrChoice").className = "ocr-choice";
   $("ocrChoice").innerHTML = "";
@@ -2698,6 +2732,7 @@ function renderEvoUpHint(sp){
   el.className = html ? "evo-up show" : "evo-up";
 }
 function update(){
+  refreshOcrResultButton();
   var sp = selectedSpecies;
   var height = parseFloat($("height").value);
   var weight = parseFloat($("weight").value);
