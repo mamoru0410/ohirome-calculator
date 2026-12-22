@@ -250,11 +250,15 @@
   .gauge{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:8px;overflow:hidden;position:relative;z-index:1}
   .gauge-fill{height:100%;border-radius:99px;background:var(--yellow);width:0%;transition:width .35s ease}
   .gauge-note{font-size:12.5px;font-weight:700;opacity:.92;margin-top:5px;position:relative;z-index:1}
-  .score-sub{font-size:13px;font-weight:700;opacity:.95;margin-top:3px;position:relative;z-index:1;line-height:1.6}
+  .score-sub-row{
+    display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;
+    margin-top:3px;position:relative;z-index:1;
+  }
+  .score-sub{font-size:13px;font-weight:700;opacity:.95;line-height:1.6}
   .copy-range{
-    margin-top:7px;min-height:36px;padding:7px 13px;font:inherit;font-size:13px;font-weight:800;
-    color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);
-    border-radius:999px;cursor:pointer;position:relative;z-index:1;font-variant-numeric:tabular-nums;
+    min-height:28px;padding:3px 9px;font:inherit;font-size:12px;font-weight:800;line-height:1.35;
+    color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);
+    border-radius:999px;cursor:pointer;font-variant-numeric:tabular-nums;
   }
   .copy-range[hidden]{display:none}
   .copy-range:active{background:rgba(255,255,255,.3)}
@@ -330,6 +334,19 @@
     white-space:pre-wrap;word-break:break-all;
   }
   .formula-body p{margin:8px 0}
+
+  /* 進化ポイントUP早見表 */
+  .quick-list{margin:10px 0;padding-left:1.7em}
+  .quick-list li{margin:3px 0;line-height:1.65}
+  .search-code{margin:14px 0}
+  .search-code-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+  .search-code-head strong{color:var(--ink);font-size:14px}
+  .copy-code{
+    min-height:40px;padding:8px 15px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;
+    color:#fff;background:var(--teal);border:none;border-radius:999px;
+  }
+  .copy-code:active{background:var(--teal-dark)}
+  .formula-body code.search-code-text{margin:0;font-size:12px;line-height:1.65}
   @media (prefers-reduced-motion: reduce){
     .gauge-fill,.bar-fill,.iv-fill{transition:none}
   }
@@ -442,8 +459,11 @@
         </div>
         <div class="gauge" aria-hidden="true"><div class="gauge-fill" id="gaugeFill"></div></div>
         <div class="gauge-note" id="gaugeNote"></div>
-        <div class="score-sub" id="scoreSub"></div>
-        <button type="button" class="copy-range" id="copyRangeBtn" hidden aria-live="polite"></button>
+        <div class="score-sub-row">
+          <span class="score-sub" id="scoreSub"></span>
+          <button type="button" class="copy-range" id="copyRangeBtn" hidden aria-live="polite"></button>
+          <button type="button" class="copy-range" id="copyScoreBtn" hidden aria-live="polite"></button>
+        </div>
       </div>
       <div class="result-body">
         <details class="fold">
@@ -511,6 +531,119 @@
     </details>
   </section>
 
+
+  <details class="formula">
+    <summary>進化ポイントUP早見表</summary>
+    <div class="formula-body">
+      <p>進化するとおひろめポイントが上がる可能性がある92系統です。進化前の名前のあいうえお順に並べています。<strong>(+↑)</strong>はその進化で上がる可能性がある段階、<strong>(±0)</strong>は変わらない見込み、<strong>(-↓)</strong>は下がる見込みです。「+↑」でも、XXL上限ぴったり付近の個体などでは上がらない場合があります。</p>
+      <ol class="quick-list">
+        <li>アマカジ → アママイコ(±0) → アマージョ(+↑)</li>
+        <li>イーブイ → シャワーズ(+↑)／サンダース(+↑)／ブースター(+↑)／エーフィ(+↑)／ブラッキー(+↑)／リーフィア(+↑)／グレイシア(+↑)／ニンフィア(+↑)</li>
+        <li>ウールー → バイウールー(+↑)</li>
+        <li>ウパー → ヌオー(+↑)</li>
+        <li>ウパー（パルデアのすがた） → ドオー(+↑)</li>
+        <li>エイパム → エテボース(+↑)</li>
+        <li>エレキッド → エレブー(±0) → エレキブル(+↑)</li>
+        <li>エレズン → ストリンダー(+↑)</li>
+        <li>オタチ → オオタチ(+↑)</li>
+        <li>オンバット → オンバーン(+↑)</li>
+        <li>カジッチュ → アップリュー(±0)／タルップル(±0)／カミッチュ(+↑) → カミツオロチ(±0)</li>
+        <li>カブルモ → シュバルゴ(+↑)</li>
+        <li>カメテテ → ガメノデス(+↑)</li>
+        <li>グライガー → グライオン(+↑)</li>
+        <li>クルミル → クルマユ(±0) → ハハコモリ(+↑)</li>
+        <li>グレッグル → ドクロッグ(+↑)</li>
+        <li>コイル → レアコイル(±0) → ジバコイル(+↑)</li>
+        <li>ココガラ → アオガラス(±0) → アーマーガア(+↑)</li>
+        <li>コジョフー → コジョンド(+↑)</li>
+        <li>コソクムシ → グソクムシャ(+↑)</li>
+        <li>コダック → ゴルダック(+↑)</li>
+        <li>ゴチム → ゴチミル(±0) → ゴチルゼル(+↑)</li>
+        <li>ゴニョニョ → ドゴーム(±0) → バクオング(+↑)</li>
+        <li>コマタナ → キリキザン(+↑) → ドドゲザン(±0)</li>
+        <li>コロボーシ → コロトック(+↑)</li>
+        <li>サイホーン → サイドン(±0) → ドサイドン(+↑)</li>
+        <li>サニーゴ（ガラルのすがた） → サニゴーン(+↑)</li>
+        <li>シードラ → キングドラ(+↑)</li>
+        <li>シキジカ → メブキジカ(+↑)</li>
+        <li>ジグザグマ（ガラルのすがた） → マッスグマ（ガラルのすがた）(±0) → タチフサグマ(+↑)</li>
+        <li>シシコ → カエンジシ(+↑)</li>
+        <li>スカンプー → スカタンク(+↑)</li>
+        <li>スコルピ → ドラピオン(+↑)</li>
+        <li>ストライク → ハッサム(+↑)</li>
+        <li>スリープ → スリーパー(+↑)</li>
+        <li>ゾロア → ゾロアーク(+↑)</li>
+        <li>ゾロア（ヒスイのすがた） → ゾロアーク（ヒスイのすがた）(+↑)</li>
+        <li>タタッコ → オトスパス(+↑)</li>
+        <li>タマゲタケ → モロバレル(+↑)</li>
+        <li>タンドン → トロッゴン(±0) → セキタンザン(+↑)</li>
+        <li>チュリネ → ドレディア(+↑)</li>
+        <li>チョロネコ → レパルダス(+↑)</li>
+        <li>ディグダ → ダグトリオ(+↑)</li>
+        <li>ディグダ（アローラのすがた） → ダグトリオ（アローラのすがた）(+↑)</li>
+        <li>デスマス → デスカーン(+↑)</li>
+        <li>デスマス（ガラルのすがた） → デスバーン(+↑)</li>
+        <li>ドッコラー → ドテッコツ(+↑) → ローブシン(±0)</li>
+        <li>ナマケロ → ヤルキモノ(+↑) → ケッキング(±0)</li>
+        <li>ニャルマー → ブニャット(+↑)</li>
+        <li>ニューラ → マニューラ(+↑)</li>
+        <li>ニューラ（ヒスイのすがた） → オオニューラ(+↑)</li>
+        <li>ヌイコグマ → キテルグマ(+↑)</li>
+        <li>ヌメイル（ヒスイのすがた） → ヌメルゴン（ヒスイのすがた）(+↑)</li>
+        <li>ヌメラ → ヌメイル(±0) → ヌメルゴン(+↑)</li>
+        <li>ノコッチ → ノココッチ（ふたふしフォルム）(+↑)／ノココッチ（みつふしフォルム）(+↑)</li>
+        <li>ノズパス → ダイノーズ(+↑)</li>
+        <li>バケッチャ（ギガだましゅ） → パンプジン（ギガだましゅ）(+↑※)</li>
+        <li>バケッチャ（こだましゅ） → パンプジン（こだましゅ）(+↑)</li>
+        <li>バケッチャ（ちゅうだましゅ） → パンプジン（ちゅうだましゅ）(+↑)</li>
+        <li>ハスボー → ハスブレロ(+↑) → ルンパッパ(±0)</li>
+        <li>バニプッチ → バニリッチ(+↑) → バイバニラ(±0)</li>
+        <li>バルキー → サワムラー(+↑)／エビワラー(+↑)／カポエラー(±0)</li>
+        <li>ヒポポタス → カバルドン(+↑)</li>
+        <li>ヒメグマ → リングマ(±0) → ガチグマ(+↑)</li>
+        <li>フシデ → ホイーガ(+↑) → ペンドラー(±0)</li>
+        <li>ベロバー → ギモー(±0) → オーロンゲ(+↑)</li>
+        <li>ベロリンガ → ベロベルト(+↑)</li>
+        <li>ポニータ → ギャロップ(+↑)</li>
+        <li>ポニータ（ガラルのすがた） → ギャロップ（ガラルのすがた）(+↑)</li>
+        <li>マクノシタ → ハリテヤマ(+↑)</li>
+        <li>マケンカニ → ケケンカニ(+↑)</li>
+        <li>マネネ → バリヤード(+↑)</li>
+        <li>マンキー → オコリザル(±0) → コノヨザル(+↑)</li>
+        <li>ミブリム → テブリム(±0) → ブリムオン(+↑)</li>
+        <li>ミミロル → ミミロップ(+↑)</li>
+        <li>ムチュール → ルージュラ(+↑)</li>
+        <li>ムンナ → ムシャーナ(+↑)</li>
+        <li>メェークル → ゴーゴート(+↑)</li>
+        <li>メルタン → メルメタル(+↑)</li>
+        <li>モンジャラ → モジャンボ(+↑)</li>
+        <li>ヤクデ → マルヤクデ(+↑)</li>
+        <li>ヤトウモリ → エンニュート(+↑)</li>
+        <li>ヤドン → ヤドラン(±0)／ヤドキング(+↑)</li>
+        <li>ヤドン（ガラルのすがた） → ヤドラン（ガラルのすがた）(±0)／ヤドキング（ガラルのすがた）(+↑)</li>
+        <li>ヤンチャム → ゴロンダ(+↑)</li>
+        <li>ヤンヤンマ → メガヤンマ(+↑)</li>
+        <li>ユキワラシ → オニゴーリ(±0)／ユキメノコ(+↑)</li>
+        <li>ヨーテリー → ハーデリア(±0) → ムーランド(+↑)</li>
+        <li>ヨマワル → サマヨール(+↑) → ヨノワール(-↓)</li>
+        <li>ラクライ → ライボルト(+↑)</li>
+        <li>ラルトス → キルリア(±0) → サーナイト(+↑)／エルレイド(+↑)</li>
+        <li>リーシャン → チリーン(+↑)</li>
+      </ol>
+      <p>※ バケッチャ（ギガだましゅ）はXXL上限倍率が同じでも、高さ範囲の下限が上がるため、上限付近を除いてポイントが上がりえます。バケッチャ（おおだましゅ）は進化で上限倍率が上がるため、この一覧には入れていません。</p>
+      <p><strong>ボックス検索コード</strong><br>進化でポイントが上がる可能性がある進化前・途中段階の図鑑番号（99番号）に、XXLの条件を付けた検索コードです。ポケモンGOの検索欄の200文字制限に収まるよう、2つに分けています。1と2を順番に検索してください。</p>
+      <div class="search-code">
+        <div class="search-code-head"><strong>検索コード1（198文字）</strong><button type="button" class="copy-code" data-copy-code="50,54,56,57,77,79,81,82,96,108,111,112,114,117,123,125,133,161,190,193,194,206,207,215,216,217,222,236,238,239,263,264,270,280,281,287,293,294,296,299,309,355,361,401,427,431,433,434,439,449,451&amp;xxl">コピー</button></div>
+        <code class="search-code-text">50,54,56,57,77,79,81,82,96,108,111,112,114,117,123,125,133,161,190,193,194,206,207,215,216,217,222,236,238,239,263,264,270,280,281,287,293,294,296,299,309,355,361,401,427,431,433,434,439,449,451&amp;xxl</code>
+      </div>
+      <div class="search-code">
+        <div class="search-code-head"><strong>検索コード2（195文字）</strong><button type="button" class="copy-code" data-copy-code="453,506,507,509,517,532,540,541,543,548,562,570,574,575,582,585,588,590,619,624,667,672,674,688,704,705,710,714,739,757,759,761,762,767,808,821,822,831,837,838,840,848,850,852,856,857,859,860&amp;xxl">コピー</button></div>
+        <code class="search-code-text">453,506,507,509,517,532,540,541,543,548,562,570,574,575,582,585,588,590,619,624,667,672,674,688,704,705,710,714,739,757,759,761,762,767,808,821,822,831,837,838,840,848,850,852,856,857,859,860&amp;xxl</code>
+      </div>
+      <p>図鑑番号だけでは地方違い・サイズ違いを区別できないため、対象ではない通常のサニーゴ、通常のジグザグマ・マッスグマ、バケッチャ（おおだましゅ）も混ざります。進化させる前に、この早見表で姿を確認してください。</p>
+    </div>
+  </details>
+
   <details class="formula">
     <summary>計算式を見る</summary>
     <div class="formula-body">
@@ -536,7 +669,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "3.3";
+var APP_VERSION = "3.7";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -879,26 +1012,39 @@ function fmtRange(lo, hi){
   return fmt(lo, digits) + "-" + fmt(hi, digits);
 }
 /* ありうる範囲を、ポケモンGOのニックネームへそのまま貼れる
-   「1126-1133」の形（カンマなし）でコピーできるようにする */
+   「1126-1133」の形（カンマなし）でコピーできるようにする。
+   あわせて、大きく表示される推定ポイントだけ「992」も
+   コピーできるようにする。 */
 var currentRangeCopyText = "";
-var copyRangeResetTimer = null;
-function setCopyRange(min, max){
-  currentRangeCopyText = min + "-" + max;
-  var btn = $("copyRangeBtn");
+var currentScoreCopyText = "";
+var copyRangeResetTimers = {};
+function setCopyButton(id, text, label){
+  var btn = $(id);
   btn.hidden = false;
-  btn.textContent = currentRangeCopyText + " をコピー";
-  btn.setAttribute("aria-label", "ニックネーム用に " + currentRangeCopyText + " をコピー");
-  if (copyRangeResetTimer) clearTimeout(copyRangeResetTimer);
-  copyRangeResetTimer = null;
+  btn.textContent = text + "をコピー";
+  btn.setAttribute("aria-label", label);
+  if (copyRangeResetTimers[id]) clearTimeout(copyRangeResetTimers[id]);
+  copyRangeResetTimers[id] = null;
+}
+function setCopyRange(min, max, score){
+  currentRangeCopyText = min + "-" + max;
+  currentScoreCopyText = String(score);
+  setCopyButton("copyRangeBtn", currentRangeCopyText,
+    "ニックネーム用に " + currentRangeCopyText + " をコピー");
+  setCopyButton("copyScoreBtn", currentScoreCopyText,
+    "推定ポイント " + currentScoreCopyText + " だけをコピー");
 }
 function clearCopyRange(){
   currentRangeCopyText = "";
-  var btn = $("copyRangeBtn");
-  btn.hidden = true;
-  btn.textContent = "";
-  btn.removeAttribute("aria-label");
-  if (copyRangeResetTimer) clearTimeout(copyRangeResetTimer);
-  copyRangeResetTimer = null;
+  currentScoreCopyText = "";
+  ["copyRangeBtn", "copyScoreBtn"].forEach(function(id){
+    var btn = $(id);
+    btn.hidden = true;
+    btn.textContent = "";
+    btn.removeAttribute("aria-label");
+    if (copyRangeResetTimers[id]) clearTimeout(copyRangeResetTimers[id]);
+    copyRangeResetTimers[id] = null;
+  });
 }
 function fallbackCopyText(text){
   var ta = document.createElement("textarea");
@@ -916,27 +1062,52 @@ function fallbackCopyText(text){
   document.body.removeChild(ta);
   return ok;
 }
-$("copyRangeBtn").addEventListener("click", function(){
-  if (!currentRangeCopyText) return;
-  var text = currentRangeCopyText;
-  var btn = $("copyRangeBtn");
-  function done(ok){
-    if (currentRangeCopyText !== text) return;
-    btn.textContent = ok ? text + " をコピーしました" : "コピーできませんでした";
-    if (copyRangeResetTimer) clearTimeout(copyRangeResetTimer);
-    copyRangeResetTimer = setTimeout(function(){
-      if (currentRangeCopyText === text) btn.textContent = text + " をコピー";
-      copyRangeResetTimer = null;
-    }, 1800);
-  }
-  if (navigator.clipboard && window.isSecureContext){
-    navigator.clipboard.writeText(text).then(
-      function(){ done(true); },
-      function(){ done(fallbackCopyText(text)); }
-    );
-  } else {
-    done(fallbackCopyText(text));
-  }
+function setupCopyRangeButton(id, getText){
+  $(id).addEventListener("click", function(){
+    var text = getText();
+    if (!text) return;
+    var btn = $(id);
+    function done(ok){
+      if (getText() !== text) return;
+      btn.textContent = ok ? text + "をコピーしました" : "コピーできませんでした";
+      if (copyRangeResetTimers[id]) clearTimeout(copyRangeResetTimers[id]);
+      copyRangeResetTimers[id] = setTimeout(function(){
+        if (getText() === text) btn.textContent = text + "をコピー";
+        copyRangeResetTimers[id] = null;
+      }, 1800);
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(
+        function(){ done(true); },
+        function(){ done(fallbackCopyText(text)); }
+      );
+    } else {
+      done(fallbackCopyText(text));
+    }
+  });
+}
+setupCopyRangeButton("copyRangeBtn", function(){ return currentRangeCopyText; });
+setupCopyRangeButton("copyScoreBtn", function(){ return currentScoreCopyText; });
+/* 早見表のボックス検索コードをコピーする */
+document.querySelectorAll("[data-copy-code]").forEach(function(btn){
+  var original = btn.textContent;
+  var timer = null;
+  btn.addEventListener("click", function(){
+    var text = btn.getAttribute("data-copy-code");
+    function done(ok){
+      btn.textContent = ok ? "コピーしました" : "コピーできませんでした";
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function(){ btn.textContent = original; timer = null; }, 1800);
+    }
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(
+        function(){ done(true); },
+        function(){ done(fallbackCopyText(text)); }
+      );
+    } else {
+      done(fallbackCopyText(text));
+    }
+  });
 });
 /* ポイントの「ありうる範囲」は外側に丸めて表示する
    （下限は切り捨て、上限は切り上げ）。
@@ -1422,6 +1593,9 @@ $("resetBtn").addEventListener("click", function(){
   $("ocrChoice").innerHTML = "";
   $("ocrFile").value = "";
   update();
+  var reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 });
 
 
@@ -1714,10 +1888,15 @@ function parseOcrMeasureCandidateDetails(text, unit, maxValue){
     if (/[0-9.]/.test(before)) continue;
     if (match[1].length > 1 && match[1].charAt(0) === "0") continue;
     var value = parseFloat(match[1] + "." + (match[2] || "0"));
-    /* 小数点以下が隠れた断片を整数表示と誤認しない。
-       例：102.21kgの末尾だけ見えた「21kg」、2.34mの「2m」。
-       ちょうど整数の個体は手入力してもらう方が、誤入力より安全。 */
-    if (!match[2] && ((unit === "kg" && value >= 10) || (unit === "m" && value >= 1))) continue;
+    /* 小数点以下が隠れた断片を整数表示と誤認しないための印。
+       例：102.21kgの末尾だけ見えた「21kg」、0.48mの「48m」。
+       重さ10kg以上の整数と高さ10m以上の整数は断片と区別しにくいため
+       採用しない。高さ1〜9mの整数は、後段で「単語そのものが
+       『1m』と読め、自信度が高く、高さの列の中心にある」場合だけ
+       ちょうど整数の表示として採用する。 */
+    var riskyInteger = !match[2] &&
+      ((unit === "kg" && value >= 10) || (unit === "m" && value >= 1));
+    if (riskyInteger && !(unit === "m" && value <= 9)) continue;
     if (value > 0 && value <= maxValue){
       var formatted = value.toFixed(2);
       var existing = null;
@@ -1726,8 +1905,14 @@ function parseOcrMeasureCandidateDetails(text, unit, maxValue){
       });
       if (existing){
         existing.decimal = existing.decimal || !!match[2];
+        existing.riskyInteger = existing.riskyInteger && riskyInteger;
       } else {
-        values.push({ value: formatted, decimal: !!match[2] });
+        values.push({
+          value: formatted,
+          decimal: !!match[2],
+          riskyInteger: riskyInteger,
+          raw: match[0].replace(/\s/g, "")
+        });
       }
     }
   }
@@ -2119,8 +2304,10 @@ $("ocrFile").addEventListener("change", function(e){
        端末・タグ・切り取りで数字の行が上下しても拾える。
        自信度が低い候補は採用せず、その場合だけ狭い範囲を
        ずらしながら読む予備方式へ進む。 */
-    function addMeasureCandidate(item, key, value, score, hasDecimal){
+    function addMeasureCandidate(item, key, value, score, hasDecimal, riskyInteger, completeInteger){
       if (!value || score < 35) return;
+      /* 整数表示の候補は、完全な表示だと裏付けられた場合だけ採用する */
+      if (riskyInteger && !completeInteger) return;
       if (!item.measureCandidates) item.measureCandidates = { weight: [], height: [] };
       var list = item.measureCandidates[key];
       var existing = null;
@@ -2131,8 +2318,12 @@ $("ocrFile").addEventListener("change", function(e){
         existing.max = Math.max(existing.max, score);
         existing.votes++;
         existing.decimal = existing.decimal || !!hasDecimal;
+        existing.riskyInteger = existing.riskyInteger && !!riskyInteger;
       } else {
-        list.push({ value: value, max: score, votes: 1, decimal: !!hasDecimal });
+        list.push({
+          value: value, max: score, votes: 1,
+          decimal: !!hasDecimal, riskyInteger: !!riskyInteger
+        });
       }
       /* 候補の信頼度は「一番自信のあった読み取り」を主とし、
          別の読み方でも同じ値が出た分だけ少し上げる（上限あり）。
@@ -2144,7 +2335,7 @@ $("ocrFile").addEventListener("change", function(e){
          優先しないよう大きく減点する。 */
       function effective(candidate){
         return candidate.max + Math.min(24, 12 * (candidate.votes - 1)) -
-          (candidate.decimal ? 0 : 40);
+          (candidate.decimal ? 0 : (candidate.riskyInteger ? 15 : 40));
       }
       list.forEach(function(candidate){ candidate.effective = effective(candidate); });
       list.sort(function(a, b){ return b.effective - a.effective; });
@@ -2161,13 +2352,24 @@ $("ocrFile").addEventListener("change", function(e){
             var value = candidate.value;
             foundInWords = true;
             var score = word.confidence;
+            var centerX = null;
             if (word.bbox && result.canvasWidth){
-              var centerX = (word.bbox.x0 + word.bbox.x1) / 2 / result.canvasWidth;
+              centerX = (word.bbox.x0 + word.bbox.x1) / 2 / result.canvasWidth;
               /* 重さは左、高さは右という並びだけを弱い手がかりにする */
               if (key === "weight") score += centerX < 0.5 ? 8 : -25;
               if (key === "height") score += centerX > 0.5 ? 8 : -25;
             }
-            addMeasureCandidate(item, key, value, score, candidate.decimal);
+            /* 「1m」のような整数の高さは、単語そのものがその形で読め、
+               自信度が高く、高さの列の中心（右側の列）にある場合だけ
+               完全な表示とみなす。隠れた小数部分の末尾だけが見えた
+               断片は、中心が右へずれるか、自信度が下がることが多い。 */
+            var wordText = normalizeOcrText(word.text).toLowerCase().replace(/,/g, ".");
+            var completeInteger = !!candidate.riskyInteger && key === "height" &&
+              wordText === candidate.raw &&
+              word.confidence >= 85 &&
+              centerX !== null && centerX >= 0.68 && centerX <= 0.86;
+            addMeasureCandidate(item, key, value, score, candidate.decimal,
+              candidate.riskyInteger, completeInteger);
           });
         });
         if (!foundInWords){
@@ -2244,8 +2446,19 @@ $("ocrFile").addEventListener("change", function(e){
           var added = false;
           result.words.forEach(function(word){
             parseOcrMeasureCandidateDetails(word.text, unit, maxValue).forEach(function(candidate){
-              /* 狭く切り取った読み取りは、全体読みより少し重く見る */
-              addMeasureCandidate(item, key, candidate.value, word.confidence + 20, candidate.decimal);
+              /* 狭く切り取った読み取りは、全体読みより少し重く見る。
+                 整数の高さは、隠れ判定を通った帯の中で単語そのものが
+                 「1m」と読め、自信度が高く、帯の中央付近にある場合だけ
+                 完全な表示とみなす。 */
+              var wordText = normalizeOcrText(word.text).toLowerCase().replace(/,/g, ".");
+              var centerX = word.bbox && result.canvasWidth
+                ? (word.bbox.x0 + word.bbox.x1) / 2 / result.canvasWidth : null;
+              var completeInteger = !!candidate.riskyInteger && key === "height" &&
+                wordText === candidate.raw &&
+                word.confidence >= 80 &&
+                centerX !== null && centerX >= 0.25 && centerX <= 0.75;
+              addMeasureCandidate(item, key, candidate.value, word.confidence + 20,
+                candidate.decimal, candidate.riskyInteger, completeInteger);
               added = true;
             });
           });
@@ -2612,7 +2825,7 @@ function update(){
     ? "進化予測のありうる範囲 " + range.min.toLocaleString("ja-JP") + "-" + range.max.toLocaleString("ja-JP") + "点"
     : (est.corrected ? "表示値そのままだと約" + naive.total.toLocaleString("ja-JP") + "点 ／ " : "") +
       "ありうる範囲 " + range.min.toLocaleString("ja-JP") + "-" + range.max.toLocaleString("ja-JP") + "点";
-  setCopyRange(range.min, range.max);
+  setCopyRange(range.min, range.max, total);
 
   $("heightPts").textContent = Math.round(heightPts).toLocaleString("ja-JP");
   $("weightPts").textContent = Math.round(weightPts).toLocaleString("ja-JP");
