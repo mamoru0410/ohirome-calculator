@@ -59,21 +59,21 @@
       radial-gradient(circle, var(--bg-dot) 1.6px, transparent 1.7px) 0 0/26px 26px,
       var(--bg);
     color:var(--ink);
-    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding:14px 14px calc(96px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
   .wrap{max-width:980px;margin:0 auto}
   .version-row{display:flex;justify-content:flex-end;margin:0 4px 6px}
   .version{font-size:12px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-  .lead{margin:2px 4px 12px;font-size:14px;line-height:1.6;color:var(--sub);font-weight:500}
+  .lead{margin:2px 4px 9px;font-size:14px;line-height:1.6;color:var(--sub);font-weight:500}
   .lead strong{color:var(--ink)}
-  .grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+  .grid{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}
   @media (min-width:820px){
     body{padding-top:32px}
     .grid{grid-template-columns:1.05fr .95fr;gap:20px}
     .result-panel{position:sticky;top:20px}
   }
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
-  .panel h2{margin:0 0 14px;font-size:17px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+  .panel h2{margin:0 0 9px;font-size:17px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
   .panel h2 .num{
     display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
     background:var(--teal);color:#fff;font-size:14px;font-weight:800;flex:none;
@@ -81,7 +81,7 @@
 
   /* スクリーンショット読み取り（ブラウザ内OCR） */
   .ocr-box{
-    margin:0 0 14px;padding:12px 14px;border:2px dashed var(--teal);border-radius:16px;
+    margin:0 0 10px;padding:10px 12px;border:2px dashed var(--teal);border-radius:16px;
     background:var(--teal-soft);
   }
   .ocr-title{font-size:15px;font-weight:800;margin:0 0 6px}
@@ -111,9 +111,18 @@
   .ocr-status.warn{border-color:var(--yellow);background:var(--yellow-soft)}
   .ocr-result-button{
     display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;
-    margin-top:10px;padding:10px 16px;border:none;border-radius:999px;cursor:pointer;
-    background:var(--teal-dark);color:#fff;font:inherit;font-size:15px;font-weight:800;
+    margin-top:10px;padding:10px 16px;border:2px solid #fff;border-radius:999px;cursor:pointer;
+    background:linear-gradient(135deg,#00b894 0%,#009e7e 55%,#007a6c 100%);
+    color:#fff;font:inherit;font-size:15px;font-weight:800;letter-spacing:.06em;
+    text-shadow:0 1px 2px rgba(0,60,50,.35);
+    box-shadow:0 8px 22px rgba(0,150,120,.45),0 0 0 2px rgba(0,184,148,.35);
+    animation:ocr-result-pulse 1.8s ease-in-out infinite;
   }
+  @keyframes ocr-result-pulse{
+    0%,100%{box-shadow:0 8px 22px rgba(0,150,120,.45),0 0 0 2px rgba(0,184,148,.35)}
+    50%{box-shadow:0 10px 26px rgba(0,150,120,.55),0 0 0 6px rgba(0,184,148,.18)}
+  }
+  @media (prefers-reduced-motion:reduce){.ocr-result-button{animation:none}}
   .ocr-result-button:active{opacity:.85}
   .ocr-result-button[hidden]{display:none}
   .result-panel{scroll-margin-top:12px}
@@ -127,9 +136,9 @@
   }
   .ocr-choice button:active{background:var(--teal-soft)}
   /* 詳しい説明はタップで開く。普段は必要な情報だけを見せる。 */
-  .fold{margin-top:10px}
+  .fold{margin-top:5px}
   .fold summary{
-    min-height:40px;display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;
+    min-height:34px;display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none;
     font-size:13px;font-weight:800;color:var(--teal-dark);
   }
   .fold summary::-webkit-details-marker{display:none}
@@ -138,7 +147,7 @@
   .fold-body{font-size:13px;line-height:1.7;color:var(--sub);font-weight:500;padding:2px 0 6px}
   .fold-body p{margin:6px 0}
   .fold-body a{color:var(--teal-dark);font-weight:700}
-  .field{display:block;margin-bottom:16px}
+  .field{display:block;margin-bottom:11px}
   .field > span,.field > label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
   input[type="text"],input[type="number"]{
     width:100%;min-height:48px;padding:10px 14px;font:inherit;font-size:17px;font-weight:700;color:var(--ink);
@@ -168,7 +177,7 @@
   .cand-empty{padding:14px;font-size:14px;font-weight:700;color:var(--sub);line-height:1.6}
   .search-hint{font-size:12.5px;font-weight:500;color:var(--sub);margin:6px 2px 0;line-height:1.6}
   .species-meta{
-    display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 18px;
+    display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px;
   }
   .chip{
     font-size:13px;font-weight:700;background:var(--teal-soft);color:var(--teal-dark);
@@ -178,7 +187,7 @@
   /* 進化でポイントが上がりうる種族を選んだときだけ、チップの直下に出す案内。
      下の進化比較までスクロールしなくても分かるようにする */
   .evo-up{
-    display:none;margin:-8px 0 14px;padding:9px 12px;border-radius:14px;
+    display:none;margin:-6px 0 10px;padding:8px 11px;border-radius:14px;
     background:var(--yellow-soft);border:2px solid var(--yellow);line-height:1.55;
   }
   .evo-up.show{display:block}
@@ -227,9 +236,12 @@
   .iv-hint{font-size:12px;font-weight:500;color:var(--sub);margin:2px 0 0;text-align:center}
   .error{display:none;background:var(--coral-soft);color:var(--coral);font-weight:700;font-size:14px;border-radius:12px;padding:10px 14px;margin-top:12px;line-height:1.6}
   .error.show{display:block}
+  /* 入力をクリア：スクロールしても消えないよう右下に固定 */
   .reset{
-    margin-top:16px;min-height:44px;padding:10px 18px;font:inherit;font-size:14px;font-weight:800;
-    color:var(--teal-dark);background:transparent;border:2px solid var(--line);border-radius:999px;cursor:pointer;
+    position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:50;
+    min-height:48px;padding:12px 20px;font:inherit;font-size:14px;font-weight:800;
+    color:var(--teal-dark);background:#fff;border:2px solid var(--teal);border-radius:999px;cursor:pointer;
+    box-shadow:0 6px 20px rgba(0,90,80,.25);
   }
   .reset:active{background:var(--teal-soft)}
 
@@ -237,7 +249,7 @@
   .result-panel{overflow:hidden;padding:0}
   .result-top{
     background:linear-gradient(150deg,var(--teal) 0%,var(--teal-dark) 100%);
-    color:#fff;padding:16px 18px 14px;position:relative;
+    color:#fff;padding:12px 16px 10px;position:relative;
   }
   @media (prefers-color-scheme: dark){
     .result-top{background:linear-gradient(150deg,#12836d 0%,#0a5c4b 100%)}
@@ -255,14 +267,14 @@
     border-radius:999px;padding:5px 14px;margin-left:4px;box-shadow:0 3px 10px rgba(0,0,0,.2);
   }
   .xxl-badge.show{display:inline-block}
-  .gauge{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:8px;overflow:hidden;position:relative;z-index:1}
+  .gauge{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:5px;overflow:hidden;position:relative;z-index:1}
   .gauge-fill{height:100%;border-radius:99px;background:var(--yellow);width:0%;transition:width .35s ease}
-  .gauge-note{font-size:12.5px;font-weight:700;opacity:.92;margin-top:5px;position:relative;z-index:1}
+  .gauge-note{font-size:12.5px;font-weight:700;opacity:.92;margin-top:3px;position:relative;z-index:1}
   .score-sub-row{
     display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;
-    margin-top:3px;position:relative;z-index:1;
+    margin-top:2px;position:relative;z-index:1;
   }
-  .score-sub{font-size:13px;font-weight:700;opacity:.95;line-height:1.6}
+  .score-sub{font-size:13px;font-weight:700;opacity:.95;line-height:1.45}
   .copy-range{
     min-height:28px;padding:3px 9px;font:inherit;font-size:12px;font-weight:800;line-height:1.35;
     color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);
@@ -271,7 +283,7 @@
   .copy-range[hidden]{display:none}
   .copy-range:active{background:rgba(255,255,255,.3)}
   .copy-range:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
-  .result-body{padding:4px 18px 12px}
+  .result-body{padding:2px 16px 8px}
   .breakdown{list-style:none;margin:0;padding:0}
   .breakdown li{padding:8px 0;border-bottom:1px dashed var(--line)}
   .breakdown li:last-child{border-bottom:none}
@@ -289,13 +301,13 @@
   .note strong{color:var(--ink)}
 
   /* 進化比較 */
-  .evo-panel{margin-top:16px}
+  .evo-panel{margin-top:10px}
   @media (min-width:820px){ .evo-panel{margin-top:20px} }
   .evo-list{list-style:none;margin:0;padding:0}
-  .evo-list li{padding:10px 0;border-bottom:1px dashed var(--line)}
+  .evo-list li{padding:6px 0;border-bottom:1px dashed var(--line)}
   .evo-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .evo-fold{margin-top:2px}
-  .evo-fold summary{min-height:36px}
+  .evo-fold summary{min-height:31px}
   .evo-list li:last-child{border-bottom:none;padding-bottom:2px}
   .evo-arrow{color:var(--teal);font-weight:800;font-size:18px}
   .evo-main{flex:1;min-width:150px}
@@ -309,28 +321,28 @@
   .evo-diff.down{color:var(--coral)}
   .evo-diff.flat{color:var(--sub)}
   .evo-btn{
-    min-height:44px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;
+    min-height:42px;padding:8px 16px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;
     color:#fff;background:var(--teal);border:none;border-radius:999px;
   }
   .evo-btn:active{background:var(--teal-dark)}
   .evo-empty{font-size:14px;color:var(--sub);font-weight:500;line-height:1.7;margin:0}
 
   /* 大親友との交換 */
-  .trade-panel{margin-top:16px}
+  .trade-panel{margin-top:10px}
   @media (min-width:820px){ .trade-panel{margin-top:20px} }
-  .trade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .trade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   @media (max-width:560px){ .trade-grid{grid-template-columns:1fr} }
-  .trade-stat{background:var(--panel-2);border-radius:14px;padding:11px 14px}
+  .trade-stat{background:var(--panel-2);border-radius:14px;padding:8px 13px}
   .trade-label{font-size:13px;font-weight:700;color:var(--sub)}
-  .trade-value{font-size:26px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+  .trade-value{font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
   .trade-value small{font-size:15px;font-weight:800}
   .trade-sub{font-size:12.5px;color:var(--sub);font-weight:700;font-variant-numeric:tabular-nums}
   .trade-sub .up{color:var(--teal-dark)}
   .trade-sub .down{color:var(--coral)}
 
-  details.formula{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 20px}
+  details.formula{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 20px}
   details.formula summary{
-    min-height:48px;display:flex;align-items:center;font-size:15px;font-weight:800;cursor:pointer;list-style:none;
+    min-height:42px;display:flex;align-items:center;font-size:15px;font-weight:800;cursor:pointer;list-style:none;
   }
   details.formula summary::-webkit-details-marker{display:none}
   details.formula summary::after{content:"＋";margin-left:auto;color:var(--teal);font-weight:800}
@@ -377,7 +389,7 @@
         <label class="ocr-button" id="ocrButton" for="ocrFile">スクショを選ぶ（1〜2枚）</label>
         <input class="ocr-file" type="file" id="ocrFile" accept="image/*" multiple>
         <div class="ocr-status" id="ocrStatus" role="status" aria-live="polite"></div>
-        <button type="button" class="ocr-result-button" id="ocrResultBtn" hidden>結果を見る</button>
+        <button type="button" class="ocr-result-button" id="ocrResultBtn" hidden>結果を見る ↓</button>
         <div class="ocr-choice" id="ocrChoice"></div>
         <details class="fold">
           <summary>読み取りについて</summary>
@@ -454,7 +466,6 @@
       <p class="iv-hint">各バーをタップ／ドラッグで入力（目盛りは5と10、15は赤）</p>
 
       <div class="error" id="error" role="alert"></div>
-      <button type="button" class="reset" id="resetBtn">入力をクリア</button>
     </section>
 
     <!-- 結果 -->
@@ -671,6 +682,7 @@
   </details>
 </div>
 
+<button type="button" class="reset" id="resetBtn">入力をクリア</button>
 <script>
 /* ============================================================
    バージョン番号
@@ -678,7 +690,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "3.8";
+var APP_VERSION = "3.12";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -2190,6 +2202,23 @@ function detectIvsFromScreenshot(img){
   }
   return null;
 }
+/* スクショ読み取り後、進化の目安表示（黄色い案内）が画面下端で
+   見切れない位置まで少しだけスクロールする。右下のクリアボタンに
+   隠れないよう、その高さ分を空ける。上方向へは動かさない。 */
+function scrollEvoHintIntoView(){
+  requestAnimationFrame(function(){
+    var el = $("evoUpHint");
+    if (!el || !el.classList.contains("show")) return;
+    var rect = el.getBoundingClientRect();
+    var limit = window.innerHeight - 88;
+    if (rect.bottom <= limit) return;
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: window.scrollY + (rect.bottom - limit),
+      behavior: reduceMotion ? "auto" : "smooth"
+    });
+  });
+}
 function showOcrSpeciesChoice(found){
   var box = $("ocrChoice");
   box.innerHTML = "";
@@ -2205,6 +2234,7 @@ function showOcrSpeciesChoice(found){
     btn.addEventListener("click", function(){
       selectSpecies(sp);
       setOcrStatus("「" + sp.name + "」を選択しました。重さ・高さ・個体値が正しいか確認してください。", false);
+      scrollEvoHintIntoView();
     });
     buttons.appendChild(btn);
   });
@@ -2257,6 +2287,7 @@ function applyOcrResult(found, weight, height, detectedIvs, extraWarnings){
     "\n値が正しいか確認してください。",
     warnings.length > 0 || (found && !found.exact)
   );
+  if (selectedSpecies) scrollEvoHintIntoView();
 }
 
 $("ocrFile").addEventListener("change", function(e){
