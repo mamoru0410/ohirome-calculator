@@ -4,7 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/png" href="apple-touch-icon.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-title" content="おひろめ計算機" />
+<meta name="theme-color" content="#0b9b84" />
 <title>おひろめポイント計算機</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -481,8 +484,8 @@
         <div class="gauge-note" id="gaugeNote"></div>
         <div class="score-sub-row">
           <span class="score-sub" id="scoreSub"></span>
-          <button type="button" class="copy-range" id="copyRangeBtn" hidden aria-live="polite"></button>
           <button type="button" class="copy-range" id="copyScoreBtn" hidden aria-live="polite"></button>
+          <button type="button" class="copy-range" id="copyRangeBtn" hidden aria-live="polite"></button>
         </div>
       </div>
       <div class="result-body">
@@ -690,7 +693,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "3.12";
+var APP_VERSION = "3.13";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
