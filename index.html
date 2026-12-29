@@ -693,7 +693,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "3.13";
+var APP_VERSION = "3.14";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -1787,7 +1787,8 @@ function recognizeOcrRegionDetailed(worker, img, box, pageSegMode, whitelist, ph
         text: (result && result.data && result.data.text) || "",
         words: words,
         canvasWidth: canvas.width,
-        canvasHeight: canvas.height
+        canvasHeight: canvas.height,
+        box: box
       };
     });
   });
@@ -1935,14 +1936,12 @@ function parseOcrMeasureCandidateDetails(text, unit, maxValue){
     if (match[1].length > 1 && match[1].charAt(0) === "0") continue;
     var value = parseFloat(match[1] + "." + (match[2] || "0"));
     /* 小数点以下が隠れた断片を整数表示と誤認しないための印。
-       例：102.21kgの末尾だけ見えた「21kg」、0.48mの「48m」。
-       重さ10kg以上の整数と高さ10m以上の整数は断片と区別しにくいため
-       採用しない。高さ1〜9mの整数は、後段で「単語そのものが
-       『1m』と読め、自信度が高く、高さの列の中心にある」場合だけ
-       ちょうど整数の表示として採用する。 */
-    var riskyInteger = !match[2] &&
-      ((unit === "kg" && value >= 10) || (unit === "m" && value >= 1));
-    if (riskyInteger && !(unit === "m" && value <= 9)) continue;
+       例：62.21kgの末尾だけ見えた「21kg」、0.48mの「48m」。
+       ちょうど整数の表示（重さ11kg・100kg、高さ1m・10mなど）は
+       実在するため候補段階では捨てず、後段で「単語そのものが
+       その形で読め、自信度が高く、その列の中心付近にあり、
+       左隣にバッジ等の隠すものがない」場合だけ採用する。 */
+    var riskyInteger = !match[2] && value >= 1;
     if (value > 0 && value <= maxValue){
       var formatted = value.toFixed(2);
       var existing = null;
@@ -1979,11 +1978,11 @@ function parseOcrMeasure(text, unit, maxValue){
    通常の背景は白〜青系で、バッジの橙／桃色やリーダーの肌色とは色が違う。
    ただしチームカラーで背景全体が桃色になる画面もあるため、
    帯の大部分がその色なら背景として扱い、隠れているとは判定しない。 */
-function measureBandOccluded(img, box){
+function measureBandPixelFractions(img, box){
   var sx = Math.max(0, Math.floor(box[0]));
   var sy = Math.max(0, Math.floor(box[1]));
-  var sw = Math.min(img.naturalWidth - sx, Math.ceil(box[2] - box[0]));
-  var sh = Math.min(img.naturalHeight - sy, Math.ceil(box[3] - box[1]));
+  var sw = Math.min(img.naturalWidth - sx, Math.ceil(box[2]) - sx);
+  var sh = Math.min(img.naturalHeight - sy, Math.ceil(box[3]) - sy);
   if (sw <= 0 || sh <= 0) return true;
   var canvas = document.createElement("canvas");
   canvas.width = 300;
@@ -1992,15 +1991,49 @@ function measureBandOccluded(img, box){
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
   var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   var occluded = 0;
+  var dark = 0;
   var total = canvas.width * canvas.height;
   for (var i = 0; i < data.length; i += 4){
     var r = data[i], g = data[i + 1], b = data[i + 2];
     var warm = r > 170 && r - g > 35 && r - b > 45;
     var skin = r > 160 && g > 90 && g < 205 && b > 70 && b < 190 && r - b > 25 && r - g > 15;
     if (warm || skin) occluded++;
+    if (r * 0.299 + g * 0.587 + b * 0.114 < 110) dark++;
   }
-  var fraction = occluded / total;
+  return { warm: occluded / total, dark: dark / total };
+}
+
+function measureBandWarmFraction(img, box){
+  return measureBandPixelFractions(img, box).warm;
+}
+
+function measureBandOccluded(img, box){
+  var fraction = measureBandWarmFraction(img, box);
   return fraction > 0.008 && fraction <= 0.35;
+}
+
+/* 整数表示の候補が、隠れた数字の断片でないかを左隣で確かめる。
+   断片（例：62.21kgの「21kg」）は、左隣に鑑定バッジやリーダーが
+   数字を隠しているため、単語のすぐ左に橙／桃色や肌色の帯がある。
+   完全な表示では左隣は通常の背景で、その色はほぼ出ない
+   （実測：エリキテル「11kg」0.000、ピクシー断片「21kg」0.14〜0.27）。
+   隠すものがなくても、OCRが数字を割って読んだ断片（例：798.12kgの
+   「2kg」）は左隣に残りの数字の暗い画素が残る（実測0.15、
+   完全な表示は0.03以下）ため、それも断片として扱う。
+   位置が元画像へ戻せない場合は裏付けなしとして扱う。 */
+function integerWordLeftOccluded(img, result, word){
+  if (!result.box || !word.bbox) return true;
+  var scale = result.box[4] || 1.5;
+  var border = 24; /* makeOcrCanvasの白枠 */
+  var x0 = result.box[0] + (word.bbox.x0 - border) / scale;
+  var x1 = result.box[0] + (word.bbox.x1 - border) / scale;
+  var y0 = result.box[1] + (word.bbox.y0 - border) / scale;
+  var y1 = result.box[1] + (word.bbox.y1 - border) / scale;
+  var wordWidth = Math.max(1, x1 - x0);
+  var strip = [x0 - wordWidth * 0.9, y0, x0 - 2, y1];
+  if (strip[2] - strip[0] < 4) return true;
+  var fractions = measureBandPixelFractions(img, strip);
+  return fractions.warm > 0.02 || fractions.dark > 0.06;
 }
 
 /* 名前が読めた場合、図鑑値からありえない重さ・高さは断片や誤読として捨てる。 */
@@ -2427,22 +2460,32 @@ $("ocrFile").addEventListener("change", function(e){
               if (key === "weight") score += centerX < 0.5 ? 8 : -25;
               if (key === "height") score += centerX > 0.5 ? 8 : -25;
             }
-            /* 「1m」のような整数の高さは、単語そのものがその形で読め、
-               自信度が高く、高さの列の中心（右側の列）にある場合だけ
-               完全な表示とみなす。隠れた小数部分の末尾だけが見えた
-               断片は、中心が右へずれるか、自信度が下がることが多い。 */
+            /* 「11kg」「1m」のような整数表示は、単語そのものがその形で
+               読め、自信度が高く、その列の中心付近にあり、左隣に
+               隠すものがない場合だけ完全な表示とみなす。隠れた部分の
+               末尾だけが見えた断片は、中心が右へずれるか、自信度が
+               下がるか、左隣にバッジ等があることが多い。 */
             var wordText = normalizeOcrText(word.text).toLowerCase().replace(/,/g, ".");
-            var completeInteger = !!candidate.riskyInteger && key === "height" &&
+            /* 列の中心：重さは左列（通常0.20前後、白余白・横広でも
+               0.31以下）、高さは右列（通常0.79前後、横広で0.69）。
+               断片は本来の値の右寄り部分なので中心が右へずれる
+               （ピクシー断片「21kg」は横広で0.346）。 */
+            var centerOk = centerX !== null && (key === "weight"
+              ? centerX >= 0.08 && centerX <= 0.32
+              : centerX >= 0.68 && centerX <= 0.86);
+            var completeInteger = !!candidate.riskyInteger &&
               wordText === candidate.raw &&
               word.confidence >= 85 &&
-              centerX !== null && centerX >= 0.68 && centerX <= 0.86;
+              centerOk &&
+              !integerWordLeftOccluded(item.img, result, word);
             addMeasureCandidate(item, key, value, score, candidate.decimal,
               candidate.riskyInteger, completeInteger);
           });
         });
         if (!foundInWords){
           parseOcrMeasureCandidateDetails(result.text, unit, maxValue).forEach(function(candidate){
-            addMeasureCandidate(item, key, candidate.value, 45, candidate.decimal);
+            addMeasureCandidate(item, key, candidate.value, 45, candidate.decimal,
+              candidate.riskyInteger, false);
           });
         }
       });
@@ -2515,16 +2558,17 @@ $("ocrFile").addEventListener("change", function(e){
           result.words.forEach(function(word){
             parseOcrMeasureCandidateDetails(word.text, unit, maxValue).forEach(function(candidate){
               /* 狭く切り取った読み取りは、全体読みより少し重く見る。
-                 整数の高さは、隠れ判定を通った帯の中で単語そのものが
-                 「1m」と読め、自信度が高く、帯の中央付近にある場合だけ
-                 完全な表示とみなす。 */
+                 整数表示は、隠れ判定を通った帯の中で単語そのものが
+                 「11kg」「1m」と読め、自信度が高く、帯の中央付近にあり、
+                 左隣に隠すものがない場合だけ完全な表示とみなす。 */
               var wordText = normalizeOcrText(word.text).toLowerCase().replace(/,/g, ".");
               var centerX = word.bbox && result.canvasWidth
                 ? (word.bbox.x0 + word.bbox.x1) / 2 / result.canvasWidth : null;
-              var completeInteger = !!candidate.riskyInteger && key === "height" &&
+              var completeInteger = !!candidate.riskyInteger &&
                 wordText === candidate.raw &&
                 word.confidence >= 80 &&
-                centerX !== null && centerX >= 0.25 && centerX <= 0.75;
+                centerX !== null && centerX >= 0.25 && centerX <= 0.75 &&
+                !integerWordLeftOccluded(item.img, result, word);
               addMeasureCandidate(item, key, candidate.value, word.confidence + 20,
                 candidate.decimal, candidate.riskyInteger, completeInteger);
               added = true;
@@ -2532,7 +2576,8 @@ $("ocrFile").addEventListener("change", function(e){
           });
           if (!added){
             parseOcrMeasureCandidateDetails(result.text, unit, maxValue).forEach(function(candidate){
-              addMeasureCandidate(item, key, candidate.value, 55, candidate.decimal);
+              addMeasureCandidate(item, key, candidate.value, 55, candidate.decimal,
+                candidate.riskyInteger, false);
             });
           }
           return attempt(index + 1);
