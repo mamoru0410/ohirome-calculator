@@ -678,7 +678,7 @@
       <p><strong>バケッチャ／パンプジン</strong>はサイズ種（こだましゅ〜ギガだましゅ）ごとに高さの範囲が決まっていて、ギガだましゅだけが常にXXLボーナスをもらえます。この2種はサイズ種ごとの範囲で計算しています。</p>
       <p>種族データは、2026年12月時点でポケモンGOに実装済みの960種（アローラ・ガラル・ヒスイ・パルデアのすがたなど、フォルム違いを含めて1042件）です。色や模様だけが違うフォルム・コスチュームは、図鑑の高さ・重さが同じなので1件にまとめています。未実装のポケモンは含みません。</p>
       <p>理論上の上限は、高さ800点＋重さ150点＋個体値50点＋XXLボーナス178点で、およそ <strong>1178点</strong> です。</p>
-      <p><strong>表示の四捨五入と補正</strong>：画面の高さ0.34mは、本当は0.335〜0.345mのどれかです。サイズはまず XXS／XS／平均／XL／XXL のクラスが決まり、その範囲内で高さが決まります。ただしXXLは95%が範囲の下側80%に集中し、上限に近い上側20%は5%しか出ません。この偏りと、重さが高さから一部決まる関係を使って、表示と両立する本当の高さ・重さの期待値を計算し、推定値として出しています。「ありうる範囲」は、四捨五入の幅の中で取りうる最小〜最大で、実際にありうる点数がはみ出さないよう下限は切り捨て・上限は切り上げて表示します。</p>
+      <p><strong>表示の四捨五入と補正</strong>：画面の高さ0.34mは、本当は0.335〜0.345mのどれかです。サイズはまず XXS／XS／平均／XL／XXL のクラスが決まり、その範囲内で高さが決まります。ただしXXLは95%が範囲の下側80%に集中し、上限に近い上側20%は5%しか出ません。この偏りと、重さが高さから一部決まる関係を使って、表示と両立する本当の高さ・重さの期待値を計算し、推定値として出しています。「ありうる範囲」は、四捨五入の幅の中で取りうる最小〜最大で、実際にありうる点数がはみ出さないよう下限は切り捨て・上限は切り上げて表示します。進化できるポケモンは、進化先の画面表示（高さ・重さの四捨五入）で計算し直したときに範囲がずれる分も、あらかじめ範囲に含めています。</p>
       <p>高さ・重さを小数第3位まで入力すると、その桁まで分かっているものとして誤差範囲が狭くなります。</p>
       <p><strong>大親友との交換</strong>：各個体値が5〜15のどれかで振り直されるものとして、合計が今の合計を超える確率を数えています。期待値は、交換後の合計の平均30を使ったポイントです。最大個体（45/45）のポイントは、今の推定値に個体値分の差（50 ×（45 − 今の合計）÷ 45）を足したものです。</p>
     </div>
@@ -693,7 +693,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "3.14";
+var APP_VERSION = "3.15";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -2908,6 +2908,16 @@ function update(){
     }
   }
 
+  /* 進化先の表示で計算し直したときの範囲のずれを、
+     進化前の範囲にもあらかじめ含める（推定値自体は変えない）。
+     「進化させてみる」の直後は、進化見込みの時点で広げた範囲を
+     引き継いでいるので二重に広げない。 */
+  var excess = (est.corrected || pred)
+    ? evolutionDisplayExcess(sp, est, ivSum) : null;
+  if (!pred && excess && range){
+    range = { min: range.min - excess.low, max: range.max + excess.high };
+  }
+
   var heightPts = 800 * est.eHv / sp.k;
   var weightPts = 150 * est.eWn / (sp.kClass + 0.5);
   var ivPts = 50 * ivSum / 45;
@@ -2965,7 +2975,7 @@ function update(){
     : "XXLの可能性 約" + Math.round(est.pXXL * 100) + "%（期待値で計算）";
 
   renderTrade(ivSum, heightPts + weightPts + ivPts + bonusPts, total);
-  renderEvolutions(sp, est, ivSum, total);
+  renderEvolutions(sp, est, ivSum, total, excess);
 }
 
 /* 進化後の高さ・重さの倍率を求める。
@@ -3040,6 +3050,311 @@ function evolvedRange(source, target, est, ivSum){
   return scan(true) || scan(false);
 }
 
+/* ============================================================
+   進化前後の「ありうる範囲」の整合
+   ------------------------------------------------------------
+   進化しても本当の高さ倍率は変わらないが、画面表示の四捨五入の
+   刻みは図鑑値の違いで倍率換算ではずれる。そのため、進化先の
+   表示値だけから計算し直すと、範囲の下限が進化前の表示より
+   低く（上限が高く）出ることがある（例：ガーディ1.22m表示で
+   下限1,115点、進化後のウインディ3.30m表示で下限1,114点）。
+   進化前の時点でそのずれを想定できるよう、進化先（3段階進化
+   では途中の進化先と最終進化先の両方）で表示されうる高さ・
+   重さを列挙し、その表示から計算機が出す範囲が、進化先の
+   真の範囲からはみ出す分だけ、進化前の範囲と進化見込みの
+   範囲をあらかじめ広げる。
+   ・進化でXXL上限倍率kが変わって点数自体が正当に変わる場合は、
+     進化見込みの範囲だけを広げ、進化前の範囲には混ぜない。
+     進化前の範囲を広げるのは、点数の換算が進化前後で同じ
+     （kとXXL判定ラインが同じ）進化先のはみ出し分だけ。
+   ・現在の表示でXXLかどうか確定している場合は、進化先の
+     表示の幅が判定ラインをまたいでも、ボーナスの有無が
+     変わる方向へは広げない（本当の判定は分かっているため）。
+   ・進化先の高さ倍率は上限kを超えないものとして扱う。
+   ・重さ100kg以上は小数第1位表示になる。その表示値が
+     出うるかは±0.05kgで判定し、入力後の計算は従来どおり
+     小数第2位までの表示として±0.005kgで範囲を出す。
+   ============================================================ */
+
+/* 進化先をすべて（分岐・3段階進化の最終形まで）集める */
+function descendantSpecies(sp){
+  var seen = {}, out = [], queue = (sp.evolves || []).slice();
+  while (queue.length){
+    var idx = queue.shift();
+    if (seen[idx]) continue;
+    seen[idx] = true;
+    var target = SPECIES[idx];
+    if (!target) continue;
+    out.push(target);
+    (target.evolves || []).forEach(function(i){ queue.push(i); });
+  }
+  return out;
+}
+
+/* 単調増加な fn について fn(x)=target となる x を [lo,hi] で探す */
+function invertMonotonic(fn, target, lo, hi){
+  if (fn(lo) >= target) return lo;
+  if (fn(hi) <= target) return hi;
+  for (var i = 0; i < 60; i++){
+    var mid = (lo + hi) / 2;
+    if (fn(mid) < target) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/* 重さ倍率の区間 [wnLo,wnHi] が「高さから決まる中心±0.5」と
+   両立する高さ倍率の区間の一覧（scoreRange / evolvedRange と
+   同じ扱い）。重さの中心は高さ倍率1.5倍未満では v^2、以上では
+   v で、1.5倍のところで不連続に落ちるため、両立する区間は
+   1.5倍未満と以上で分けて求める。両立する高さがなければ空。 */
+function weightFeasibleHvIntervals(sp, wnLo, wnHi, a, b){
+  if (sp.band){
+    return (wnLo - 0.5 <= 1 && 1 <= wnHi + 0.5) ? [[a, b]] : [];
+  }
+  var L = wnLo - 0.5, U = wnHi + 0.5;
+  var vLo = a / sp.scale, vHi = b / sp.scale;
+  var out = [];
+  /* 1.5倍未満：中心は v^2 */
+  if (U >= 0){
+    var lo1 = Math.max(vLo, Math.sqrt(Math.max(L, 0)));
+    var hi1 = Math.min(vHi, 1.5, Math.sqrt(U));
+    if (lo1 < hi1 || (lo1 === hi1 && lo1 < 1.5)){
+      out.push([lo1 * sp.scale,
+                (hi1 >= 1.5 ? (1.5 - 1e-7) : hi1) * sp.scale]);
+    }
+  }
+  /* 1.5倍以上：中心は v */
+  var lo2 = Math.max(vLo, 1.5, L);
+  var hi2 = Math.min(vHi, U);
+  if (lo2 <= hi2) out.push([lo2 * sp.scale, hi2 * sp.scale]);
+  return out;
+}
+
+/* 進化先の表示値（高さ hd・重さ wd）を入力したとき計算機が出す
+   範囲の生値。scoreRange と同じ計算を、表示値の区間に対して
+   解析的に求める。bonusState は 1=XXL確定 / -1=非XXL確定 /
+   0=未確定で、確定している場合はボーナスを固定する。 */
+function displayScoreRangeRaw(target, hd, wd, ivSum, bonusState){
+  var ivPts = 50 * ivSum / 45;
+  var a = Math.max((hd - 0.005) / target.baseH, target.minRatio);
+  var b = Math.min((hd + 0.005) / target.baseH, target.k);
+  if (b < a){ /* 表示が可能な倍率の外にある場合は境界に寄せる */
+    var clamped = (hd / target.baseH < target.minRatio) ? target.minRatio : target.k;
+    a = b = clamped;
+  }
+  var wnLo = (wd - 0.005) / target.baseW;
+  var wnHi = (wd + 0.005) / target.baseW;
+  function bonusAt(hv){
+    if (target.band) return target.band[2] ? 178 : 0;
+    if (bonusState > 0) return 178;
+    if (bonusState < 0) return 0;
+    return hv >= target.xxlThreshold - 1e-9 ? 178 : 0;
+  }
+  function score(hv, wn){
+    return 800 * hv / target.k +
+           150 * wn / (target.kClass + 0.5) + ivPts + bonusAt(hv);
+  }
+  var feasList = weightFeasibleHvIntervals(target, wnLo, wnHi, a, b);
+  var mn = Infinity, mx = -Infinity;
+  var cand = [];
+  if (feasList.length){
+    feasList.forEach(function(iv){ cand.push(iv[0], iv[1]); });
+  } else {
+    cand = [a, b];
+  }
+  if (!target.band && bonusState === 0 &&
+      target.xxlThreshold > a && target.xxlThreshold < b){
+    cand.push(target.xxlThreshold - 1e-7, target.xxlThreshold);
+  }
+  cand.forEach(function(hv){
+    var f = weightCenter(hv, target);
+    var wMin = feasList.length ? Math.max(wnLo, f - 0.5) : wnLo;
+    var wMax = feasList.length ? Math.min(wnHi, f + 0.5) : wnHi;
+    if (wMax < wMin) return;
+    mn = Math.min(mn, score(hv, wMin));
+    mx = Math.max(mx, score(hv, wMax));
+  });
+  return { min: mn, max: mx };
+}
+
+/* 現在の表示と両立する本当の倍率の幅から、進化先で表示されうる
+   高さ・重さの組み合わせを列挙し、その各表示を入力したときに
+   計算機が出す範囲の和集合を返す。 */
+function evolvedDisplayRange(source, target, est, ivSum, bonusState){
+  var feasList = weightFeasibleHvIntervals(source, est.wnLo, est.wnHi, est.a, est.b);
+  var domains = feasList.length ? feasList : [[est.a, est.b]];
+  var mnAll = Infinity, mxAll = -Infinity, foundAll = false;
+  domains.forEach(function(domain){
+    var r = evolvedDisplayRangeInDomain(source, target, est, ivSum, bonusState,
+                                        domain[0], domain[1], feasList.length > 0);
+    if (!r) return;
+    foundAll = true;
+    if (r.rawMin < mnAll) mnAll = r.rawMin;
+    if (r.rawMax > mxAll) mxAll = r.rawMax;
+  });
+  return foundAll ? { min: rangeFloor(mnAll), max: rangeCeil(mxAll),
+                      rawMin: mnAll, rawMax: mxAll } : null;
+}
+
+function evolvedDisplayRangeInDomain(source, target, est, ivSum, bonusState,
+                                     hvLo, hvHi, clampWeight){
+  var feas = clampWeight;
+  function heightAt(hv){
+    return evolvedRatios(source, target, hv, est.wnLo).heightRatio * target.baseH;
+  }
+  function weightIntervalAt(hv){
+    var f = weightCenter(hv, source);
+    var wnMin = feas ? Math.max(est.wnLo, f - 0.5) : est.wnLo;
+    var wnMax = feas ? Math.min(est.wnHi, f + 0.5) : est.wnHi;
+    var dMin = evolvedRatios(source, target, hv, wnMin).weightRatio * target.baseW;
+    var dMax = evolvedRatios(source, target, hv, wnMax).weightRatio * target.baseW;
+    return [Math.min(dMin, dMax), Math.max(dMin, dMax)];
+  }
+  var hTrueMin = heightAt(hvLo), hTrueMax = heightAt(hvHi);
+  var hdMinInt = Math.ceil((hTrueMin - 0.005) * 100 - 1e-9);
+  var hdMaxInt = Math.floor((hTrueMax + 0.005) * 100 + 1e-9);
+  var mn = Infinity, mx = -Infinity, found = false;
+  for (var hdInt = hdMinInt; hdInt <= hdMaxInt; hdInt++){
+    var hd = hdInt / 100;
+    if (hd <= 0) continue;
+    /* この高さ表示が出る本当の高さ倍率の区間 */
+    var lo = invertMonotonic(heightAt, hd - 0.005, hvLo, hvHi);
+    var hi = invertMonotonic(heightAt, hd + 0.005, hvLo, hvHi);
+    /* 表示は四捨五入なので、本当の値は [hd-0.005, hd+0.005) の
+       範囲。ちょうど hd+0.005 なら表示は次の値になるため、
+       その表示は出うるものとして数えない。 */
+    if (heightAt(lo) >= hd + 0.005 - 1e-9 || heightAt(hi) < hd - 0.005 - 1e-9) continue;
+    /* その区間で出うる本当の重さの幅（折れ点で極値を取る） */
+    var pts = [lo, hi];
+    var kink = 1.5 * source.scale;
+    if (kink > lo && kink < hi) pts.push(kink - 1e-7, kink);
+    [est.wnLo + 0.5, est.wnHi - 0.5].forEach(function(c){
+      if (c > 0){
+        var v1 = Math.sqrt(c) * source.scale;
+        var v2 = c * source.scale;
+        if (v1 > lo && v1 < hi) pts.push(v1);
+        if (v2 > lo && v2 < hi) pts.push(v2);
+      }
+    });
+    var wTrueMin = Infinity, wTrueMax = -Infinity;
+    pts.forEach(function(hv){
+      var wi = weightIntervalAt(hv);
+      if (wi[0] < wTrueMin) wTrueMin = wi[0];
+      if (wi[1] > wTrueMax) wTrueMax = wi[1];
+    });
+    /* 出うる重さ表示（100kg以上は小数第1位） */
+    var wdMinInt = Math.ceil((wTrueMin - 0.05) * 100 - 1e-9);
+    var wdMaxInt = Math.floor((wTrueMax + 0.05) * 100 + 1e-9);
+    var wdList = [];
+    for (var wdInt = wdMinInt; wdInt <= wdMaxInt; wdInt++){
+      if (wdInt <= 0) continue;
+      if (wdInt >= 10000 && wdInt % 10 !== 0) continue;
+      var wd = wdInt / 100;
+      var half = wd >= 100 ? 0.05 : 0.005;
+      if (wd - half > wTrueMax + 1e-9 || wd + half <= wTrueMin + 1e-9) continue;
+      wdList.push(wd);
+    }
+    if (wdList.length > 800){
+      /* 極端に多い場合は両端と、重さの両立判定が切り替わる
+         付近だけを見る（範囲の極値はそこで決まる） */
+      var keep = {};
+      [wdList[0], wdList[wdList.length - 1]].forEach(function(w){ keep[w] = true; });
+      [weightCenter((hd - 0.005) / target.baseH, target),
+       weightCenter((hd + 0.005) / target.baseH, target)].forEach(function(f){
+        [f - 0.5, f + 0.5].forEach(function(wn){
+          var w = Math.round(wn * target.baseW * 100) / 100;
+          for (var d = -2; d <= 2; d++) keep[Math.round((w + d / 100) * 100) / 100] = true;
+        });
+      });
+      wdList = wdList.filter(function(w){ return keep[w]; });
+    }
+    wdList.forEach(function(wd){
+      var r = displayScoreRangeRaw(target, hd, wd, ivSum, bonusState);
+      if (!isFinite(r.min) || !isFinite(r.max)) return;
+      found = true;
+      if (r.min < mn) mn = r.min;
+      if (r.max > mx) mx = r.max;
+    });
+  }
+  return found ? { min: rangeFloor(mn), max: rangeCeil(mx),
+                   rawMin: mn, rawMax: mx } : null;
+}
+
+/* 点数の換算が進化前後で同じかどうか。同じなら、進化先の
+   表示で計算し直した範囲も「同じ点数の推定」なので、その
+   はみ出しを進化前の範囲にも含める。kや判定ラインが変わる
+   進化では点数自体が変わるため、進化見込みの範囲だけ広げる。 */
+function sameScoreMapping(source, target){
+  if (source.band || target.band){
+    return !!(source.band && target.band &&
+      source.band[0] === target.band[0] &&
+      source.band[1] === target.band[1] &&
+      source.band[2] === target.band[2] &&
+      source.k === target.k && source.kClass === target.kClass);
+  }
+  return source.k === target.k &&
+         source.kClass === target.kClass &&
+         source.scale === target.scale;
+}
+
+/* 進化先の表示で計算し直した範囲が、進化先の真の範囲から
+   はみ出す量を、進化先ごとに求める。戻り値の low / high は
+   点数の換算が同じ進化先での最大のはみ出し（進化前の範囲を
+   広げる量）、byIndex は進化見込みの範囲を広げるための
+   進化先ごとの値。 */
+function evolutionDisplayExcess(source, est, ivSum){
+  /* XXLかどうか確定しているかは、高さ表示の幅だけでなく、
+     重さ表示と両立する高さの範囲全体で判定する。重さの中心が
+     1.5倍で不連続なため、重さから判定が確定する場合がある。 */
+  var bonusState;
+  if (source.band){
+    bonusState = source.band[2] ? 1 : -1;
+  } else {
+    var feasList = weightFeasibleHvIntervals(source, est.wnLo, est.wnHi, est.a, est.b);
+    var domains = feasList.length ? feasList : [[est.a, est.b]];
+    var allAbove = domains.every(function(iv){ return iv[0] >= source.xxlThreshold - 1e-9; });
+    var allBelow = domains.every(function(iv){ return iv[1] < source.xxlThreshold - 1e-9; });
+    bonusState = allAbove ? 1 : allBelow ? -1 : 0;
+  }
+  var result = { low: 0, high: 0, byIndex: {} };
+  descendantSpecies(source).forEach(function(target){
+    var trueRange = evolvedRange(source, target, est, ivSum);
+    if (!trueRange) return;
+    var recalc = evolvedDisplayRange(source, target, est, ivSum, bonusState);
+    if (!recalc) return;
+    var tMin = rangeFloor(trueRange.scoreRawMin);
+    var tMax = rangeCeil(trueRange.scoreRawMax);
+    var low = Math.max(0, tMin - recalc.min);
+    var high = Math.max(0, recalc.max - tMax);
+    result.byIndex[target.index] = {
+      low: low, high: high,
+      trueMin: tMin, trueMax: tMax,
+      recalcMin: recalc.min, recalcMax: recalc.max
+    };
+    if (sameScoreMapping(source, target)){
+      if (low > result.low) result.low = low;
+      if (high > result.high) result.high = high;
+    }
+  });
+  return result;
+}
+
+/* 進化見込みの範囲を、その進化先とその先の進化先の表示で
+   計算し直したときのはみ出し分だけ広げる */
+function widenEvolvedRange(target, range, excess){
+  var low = 0, high = 0;
+  [target].concat(descendantSpecies(target)).forEach(function(t){
+    var e = excess && excess.byIndex[t.index];
+    if (!e) return;
+    if (e.low > low) low = e.low;
+    if (e.high > high) high = e.high;
+  });
+  return {
+    min: rangeFloor(range.scoreRawMin) - low,
+    max: rangeCeil(range.scoreRawMax) + high
+  };
+}
+
 /* 大親友との交換：各個体値が5〜15で振り直される（5/5/5以上確定）。
    高さ・重さは変わらないため、ポイントの増減は個体値合計の増減だけで決まる。
    合計1につき 50/45 点。交換後の合計は15〜45、平均30。
@@ -3087,7 +3402,7 @@ function renderTrade(ivSum, rawTotal, currentTotal){
     '</div>';
 }
 
-function renderEvolutions(sp, est, ivSum, currentTotal){
+function renderEvolutions(sp, est, ivSum, currentTotal, excess){
   var area = $("evoArea");
   var targets = sp.evolves.map(function(i){ return SPECIES[i]; }).filter(function(x){ return x; });
   if (!targets.length){
@@ -3102,6 +3417,9 @@ function renderEvolutions(sp, est, ivSum, currentTotal){
        進化してもXXLかどうか自体は変わらないため確率はそのまま使える */
     var total = Math.floor(r.heightPts + r.weightPts + r.ivPts + 178 * est.pXXL);
     var range = evolvedRange(sp, target, est, ivSum);
+    /* 進化先の表示で計算し直したときのずれ分まで広げた範囲。
+       「進化させてみる」で引き継ぐ範囲も同じものにする。 */
+    var wideRange = range ? widenEvolvedRange(target, range, excess) : null;
     var diff = total - currentTotal;
     var diffClass = diff > 2 ? "up" : (diff < -2 ? "down" : "flat");
     var diffText = diff > 2 ? ("▲ " + diff + "点 上がる")
@@ -3114,9 +3432,9 @@ function renderEvolutions(sp, est, ivSum, currentTotal){
       '<span class="evo-arrow" aria-hidden="true">→</span>' +
       '<span class="evo-main"><span class="evo-name">' + target.name + '</span></span>' +
       '<span class="evo-score"><span class="pts">約' + total.toLocaleString("ja-JP") + '点</span>' +
-      (range ? '<span class="evo-range" style="display:block">' +
-        rangeFloor(range.scoreRawMin).toLocaleString("ja-JP") + '-' +
-        rangeCeil(range.scoreRawMax).toLocaleString("ja-JP") + '点</span>' : '') +
+      (wideRange ? '<span class="evo-range" style="display:block">' +
+        wideRange.min.toLocaleString("ja-JP") + '-' +
+        wideRange.max.toLocaleString("ja-JP") + '点</span>' : '') +
       '<span class="evo-diff ' + diffClass + '" style="display:block">' + diffText + '</span></span>' +
       '<button type="button" class="evo-btn" data-evolve="' + target.index + '"' +
       ' data-height="' + (evolved.heightRatio * target.baseH).toFixed(3) + '"' +
@@ -3128,8 +3446,8 @@ function renderEvolutions(sp, est, ivSum, currentTotal){
           ' data-hmax="' + range.hMax.toFixed(6) + '"' +
           ' data-wmin="' + range.wMin.toFixed(6) + '"' +
           ' data-wmax="' + range.wMax.toFixed(6) + '"' +
-          ' data-smin="' + range.scoreRawMin.toFixed(4) + '"' +
-          ' data-smax="' + range.scoreRawMax.toFixed(4) + '"'
+          ' data-smin="' + wideRange.min.toFixed(4) + '"' +
+          ' data-smax="' + wideRange.max.toFixed(4) + '"'
         : '') +
       '>進化させてみる</button></div>' +
       '<details class="fold evo-fold"><summary>進化後の高さ・重さ</summary>' +
