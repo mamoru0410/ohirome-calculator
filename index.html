@@ -693,7 +693,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "3.15";
+var APP_VERSION = "3.16";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -2405,8 +2405,33 @@ $("ocrFile").addEventListener("change", function(e){
        端末・タグ・切り取りで数字の行が上下しても拾える。
        自信度が低い候補は採用せず、その場合だけ狭い範囲を
        ずらしながら読む予備方式へ進む。 */
+    /* 名前が読めている場合、図鑑値からありえない重さ・高さは
+       候補に入れない。最後の validateOcrMeasures でも捨てられる値だが、
+       候補に残ると競合して空欄化したり、自信度が高い誤読
+       （例：コクーンの高さ0.96mを0.26mと読む。図鑑0.60mに対して
+       0.43倍で、最小0.49倍を下回るためありえない）が
+       「十分読めた」と判定されて読み直しを打ち切ってしまう。 */
+    function measureCandidatePlausible(item, key, value){
+      if (!item.found || !item.found.species.length) return true;
+      var v = parseFloat(value);
+      return item.found.species.some(function(sp){
+        var ratio = key === "weight" ? v / sp.baseW : v / sp.baseH;
+        return key === "weight"
+          ? ratio >= 0.08 && ratio <= 3.4
+          : ratio >= sp.minRatio * 0.9 && ratio <= sp.k * 1.04;
+      });
+    }
+    /* 上位2候補が僅差で割れているか。割れている間は
+       「読めた」と打ち切らず、読み方を変えて票を集める。 */
+    function measureTieUnresolved(item, key){
+      var list = item.measureCandidates && item.measureCandidates[key];
+      return !!(list && list.length > 1 &&
+        list[1].effective >= 55 &&
+        list[0].effective - list[1].effective < 18);
+    }
     function addMeasureCandidate(item, key, value, score, hasDecimal, riskyInteger, completeInteger){
       if (!value || score < 35) return;
+      if (!measureCandidatePlausible(item, key, value)) return;
       /* 整数表示の候補は、完全な表示だと裏付けられた場合だけ採用する */
       if (riskyInteger && !completeInteger) return;
       if (!item.measureCandidates) item.measureCandidates = { weight: [], height: [] };
@@ -2513,7 +2538,9 @@ $("ocrFile").addEventListener("change", function(e){
       ];
       function attempt(index){
         if (index >= attempts.length) return Promise.resolve();
-        if ((item.weightScore || 0) >= 85 && (item.heightScore || 0) >= 85){
+        if ((item.weightScore || 0) >= 85 && (item.heightScore || 0) >= 85 &&
+            !measureTieUnresolved(item, "weight") &&
+            !measureTieUnresolved(item, "height")){
           return Promise.resolve();
         }
         var a = attempts[index];
@@ -2545,7 +2572,8 @@ $("ocrFile").addEventListener("change", function(e){
         [0.405, 0.445], [0.700, 0.740]
       ];
       function attempt(index){
-        if (index >= bands.length || (item[key + "Score"] || 0) >= 80){
+        if (index >= bands.length ||
+            ((item[key + "Score"] || 0) >= 80 && !measureTieUnresolved(item, key))){
           return Promise.resolve();
         }
         var box = [item.W * x0, item.H * bands[index][0],
@@ -2591,7 +2619,8 @@ $("ocrFile").addEventListener("change", function(e){
         var chain = Promise.resolve();
         ["weight", "height"].forEach(function(key){
           chain = chain.then(function(){
-            if ((item[key + "Score"] || 0) >= 60) return null;
+            if ((item[key + "Score"] || 0) >= 60 &&
+                !measureTieUnresolved(item, key)) return null;
             return narrowMeasureScan(item, key);
           });
         });
@@ -2601,10 +2630,7 @@ $("ocrFile").addEventListener("change", function(e){
            決められない。誤った値を入れるより空欄にして、
            手入力や通常画面の追加に回す方が安全。 */
         ["weight", "height"].forEach(function(key){
-          var list = item.measureCandidates && item.measureCandidates[key];
-          if (list && list.length > 1 &&
-              list[1].effective >= 55 &&
-              list[0].effective - list[1].effective < 18){
+          if (measureTieUnresolved(item, key)){
             item[key] = "";
             item[key + "Score"] = 0;
           }
@@ -2633,7 +2659,12 @@ $("ocrFile").addEventListener("change", function(e){
 
     return nameChain.then(function(found){
       /* 重さ・高さ：通常画面を先に読み、そろえば鑑定画面の
-         隠れた数字は読まない。足りない分だけもう1枚で補う。 */
+         隠れた数字は読まない。足りない分だけもう1枚で補う。
+         名前が読めた画像以外でも、図鑑値からありえない候補を
+         除けるよう、見つかった種族を全画像へ渡しておく。 */
+      images.forEach(function(item){
+        if (found && !item.found) item.found = found;
+      });
       var measureChain = Promise.resolve();
       measureImages.forEach(function(item){
         measureChain = measureChain.then(function(){
