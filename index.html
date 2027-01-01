@@ -680,7 +680,7 @@
       <p>理論上の上限は、高さ800点＋重さ150点＋個体値50点＋XXLボーナス178点で、およそ <strong>1178点</strong> です。</p>
       <p><strong>表示の四捨五入と補正</strong>：画面の高さ0.34mは、本当は0.335〜0.345mのどれかです。サイズはまず XXS／XS／平均／XL／XXL のクラスが決まり、その範囲内で高さが決まります。ただしXXLは95%が範囲の下側80%に集中し、上限に近い上側20%は5%しか出ません。この偏りと、重さが高さから一部決まる関係を使って、表示と両立する本当の高さ・重さの期待値を計算し、推定値として出しています。「ありうる範囲」は、四捨五入の幅の中で取りうる最小〜最大で、実際にありうる点数がはみ出さないよう下限は切り捨て・上限は切り上げて表示します。進化できるポケモンは、進化先の画面表示（高さ・重さの四捨五入）で計算し直したときに範囲がずれる分も、あらかじめ範囲に含めています。</p>
       <p>高さ・重さを小数第3位まで入力すると、その桁まで分かっているものとして誤差範囲が狭くなります。</p>
-      <p><strong>大親友との交換</strong>：各個体値が5〜15のどれかで振り直されるものとして、合計が今の合計を超える確率を数えています。期待値は、交換後の合計の平均30を使ったポイントです。最大個体（45/45）のポイントは、今の推定値に個体値分の差（50 ×（45 − 今の合計）÷ 45）を足したものです。</p>
+      <p><strong>大親友との交換</strong>：各個体値が5〜15のどれかで振り直されるものとして、合計が今の合計を超える確率を数えています。期待値は、交換後の合計の平均30を使ったポイントです。最大個体（45/45）のポイントは、今の推定値に個体値分の差（50 ×（45 − 今の合計）÷ 45）を足したもので、その「ありうる範囲」も今の範囲に同じ差を足して出しています（交換後に最大個体になった個体を同じ高さ・重さで入力し直したときの範囲と一致します）。</p>
     </div>
   </details>
 </div>
@@ -693,7 +693,7 @@
    （小さな修正は0.1刻み、大きな変更は1.0刻み）。
    表示はページ上部の「Ver. ○.○」に自動で反映される。
    ============================================================ */
-var APP_VERSION = "3.16";
+var APP_VERSION = "3.17";
 document.getElementById("appVersion").textContent = "Ver. " + APP_VERSION;
 
 /* ============================================================
@@ -1319,7 +1319,8 @@ function scoreRange(sp, est, ivSum){
       mn = Math.min(mn, base + 150 * wnMin / (sp.kClass + 0.5));
       mx = Math.max(mx, base + 150 * wnMax / (sp.kClass + 0.5));
     }
-    return ok ? { min: rangeFloor(mn), max: rangeCeil(mx) } : null;
+    return ok ? { min: rangeFloor(mn), max: rangeCeil(mx),
+                  rawMin: mn, rawMax: mx } : null;
   }
   return scan(true) || scan(false);
 }
@@ -2945,6 +2946,27 @@ function update(){
      引き継いでいるので二重に広げない。 */
   var excess = (est.corrected || pred)
     ? evolutionDisplayExcess(sp, est, ivSum) : null;
+  /* 交換して最大個体（45/45）になった場合の「ありうる範囲」。
+     交換では高さ・重さが変わらないので、範囲の生値に個体値分の
+     差を足し、下限切り捨て・上限切り上げし、進化表示のはみ出し
+     拡大も同じだけ適用する。表示済みの整数範囲に差を足すと
+     端数次第で1点余分に広がるため生値から計算する。
+     「進化させてみる」経由（pred）は、引き継いだ範囲に進化表示の
+     はみ出し拡大がすでに含まれているので二重に適用しない。 */
+  var shift45 = 50 * (45 - ivSum) / 45;
+  var tradeMaxRange = null;
+  if (pred){
+    var predShift = 50 * (ivSum - pred.ivSum) / 45 + shift45;
+    tradeMaxRange = {
+      min: rangeFloor(pred.scoreRawMin + predShift),
+      max: rangeCeil(pred.scoreRawMax + predShift)
+    };
+  } else if (range && range.rawMin != null){
+    tradeMaxRange = {
+      min: rangeFloor(range.rawMin + shift45) - (excess ? excess.low : 0),
+      max: rangeCeil(range.rawMax + shift45) + (excess ? excess.high : 0)
+    };
+  }
   if (!pred && excess && range){
     range = { min: range.min - excess.low, max: range.max + excess.high };
   }
@@ -3005,7 +3027,7 @@ function update(){
     : est.pXXL <= 0.005 ? "高さが図鑑の" + fmt(sp.xxlThreshold, 2) + "倍未満"
     : "XXLの可能性 約" + Math.round(est.pXXL * 100) + "%（期待値で計算）";
 
-  renderTrade(ivSum, heightPts + weightPts + ivPts + bonusPts, total);
+  renderTrade(ivSum, heightPts + weightPts + ivPts + bonusPts, total, tradeMaxRange);
   renderEvolutions(sp, est, ivSum, total, excess);
 }
 
@@ -3389,10 +3411,10 @@ function widenEvolvedRange(target, range, excess){
 /* 大親友との交換：各個体値が5〜15で振り直される（5/5/5以上確定）。
    高さ・重さは変わらないため、ポイントの増減は個体値合計の増減だけで決まる。
    合計1につき 50/45 点。交換後の合計は15〜45、平均30。
-   ・最大個体（45/45）を引いた場合の推定ポイント
+   ・最大個体（45/45）を引いた場合の推定ポイントとありうる範囲
    ・合計が今を超えてポイントが上がる確率
    ・交換後のポイントの期待値（合計の平均30で計算） */
-function renderTrade(ivSum, rawTotal, currentTotal){
+function renderTrade(ivSum, rawTotal, currentTotal, maxRange){
   var up = 0, all = 0;
   for (var a = 5; a <= 15; a++)
     for (var b = 5; b <= 15; b++)
@@ -3418,7 +3440,10 @@ function renderTrade(ivSum, rawTotal, currentTotal){
       '<div class="trade-stat">' +
         '<div class="trade-label">最大個体（45/45）なら</div>' +
         '<div class="trade-value">約' + maxTotal.toLocaleString("ja-JP") + '<small>点</small></div>' +
-        '<div class="trade-sub">' + diffSpan(maxDiff, 0) + '</div>' +
+        '<div class="trade-sub">' +
+          (maxRange ? 'ありうる範囲 ' + maxRange.min.toLocaleString("ja-JP") + '-' +
+                      maxRange.max.toLocaleString("ja-JP") + '点<br>' : '') +
+          diffSpan(maxDiff, 0) + '</div>' +
       '</div>' +
       '<div class="trade-stat">' +
         '<div class="trade-label">ポイントが上がる可能性</div>' +
